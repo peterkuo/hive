@@ -1,0 +1,1865 @@
+'use strict';
+
+// Hive main UI controller:
+// Unbounded SVG hex board with auto-fit pan/zoom, crisp insect glyphs,
+// 6-level AI with opponent-adjusted evaluation, Study Mode, Endgame Setup,
+// UHP / HIVE1 import-export, QR sharing, and WebRTC P2P + 8-spectator rooms.
+(() => {
+  const E = HiveEngine;
+  const AI = HiveAI;
+  const Classics = HiveClassics;
+  const CFG = typeof HiveConfig !== 'undefined' ? HiveConfig : { id: 'hive', publicUrl: 'https://peterkuo.github.io/hive/', downloadPrefix: 'hive', defaultLevel: 3 };
+  const STORAGE_KEY = 'taione_hive_v1';
+
+  const HEX_R = 30;
+  const SQRT3 = Math.sqrt(3);
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  // Piece accent colors and short symbols
+  const PIECE_COLOR = {
+    Q: '#d49b2a',
+    B: '#7a4b94',
+    G: '#3d7a4a',
+    S: '#8c532c',
+    A: '#2b6cb0',
+    M: '#606c76',
+    L: '#c0392b',
+    P: '#218c8d'
+  };
+
+  // State
+  let lang = 'en';
+  let mode = 'solo'; // 'solo' | 'local' | 'online' | 'spectate' | 'study' | 'setup'
+  let rules = E.defaultRules({ expansion: 'base', tournament: true });
+  let level = CFG.defaultLevel || 3;
+  let humanSide = 'w';
+  let soundOn = true;
+  let evalOn = false;
+  let evalProfile = 'fast';
+  let lastEval = null;
+
+  // Game timeline (supports undo/forward/branching and clicking historical plies)
+  let baseState = new E.HiveState(rules);
+  let moveHistory = []; // [{ move, uhp }]
+  let viewPly = 0; // 0..moveHistory.length
+  let state = new E.HiveState(rules);
+
+  // Interactive selection
+  let selectedHandId = -1; // pieceId from hand
+  let selectedBoardCell = -1; // packed idx on board
+  let legalMovesCache = [];
+  let aiTimer = null;
+  let aiThinking = false;
+
+  // Board camera (auto-fit + manual pan/zoom)
+  let cam = { cx: 0, cy: 0, zoom: 1, manual: false };
+  let dragState = null;
+
+  // Study mode state
+  let studyGame = null;
+  let studyStartState = null;
+  let studyUhpMoves = [];
+  let studyPly = 0;
+  let studyGuess = false;
+  let studyPlayTimer = null;
+  let studyCat = 'all';
+  let returnToStudy = null;
+
+  // Endgame setup state
+  let setupState = null;
+  let setupSelectedId = -1;
+
+  // P2P / Local 2P state
+  let pvpSession = null;
+  let pvpRole = null; // 'host' | 'guest' | 'spectator'
+  let pvpRoomCode = '';
+  let pvpMySide = 'w';
+  let pvpRules = BoardPvP.defaultRules();
+  let pvpPendingProposal = null;
+  let pvpSpectatorCount = 0;
+  let pvpConnected = false;
+
+  // DOM helper
+  const $ = id => document.getElementById(id);
+
+  function t(key, vars) {
+    const pack = (typeof messages !== 'undefined' && (messages[lang] || messages.en)) || {};
+    let s = pack[key] || (typeof messages !== 'undefined' && messages.en && messages.en[key]) || key;
+    if (vars) {
+      for (const [k, v] of Object.entries(vars)) s = s.replaceAll('{' + k + '}', String(v));
+    }
+    return s;
+  }
+
+  function showToast(msg, anchorEl) {
+    const toast = $('appToast');
+    if (!toast) return;
+    toast.textContent = msg;
+    try {
+      if (toast.matches(':popover-open')) toast.hidePopover();
+      toast.showPopover();
+    } catch {
+      toast.hidden = false;
+    }
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    let left = vw / 2 - toast.offsetWidth / 2;
+    let top = vh - 68;
+    if (anchorEl && typeof anchorEl.getBoundingClientRect === 'function') {
+      const r = anchorEl.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        left = Math.max(10, Math.min(vw - toast.offsetWidth - 10, r.left + r.width / 2 - toast.offsetWidth / 2));
+        top = r.bottom + 8;
+        if (top + toast.offsetHeight > vh - 10) top = Math.max(10, r.top - toast.offsetHeight - 8);
+      }
+    }
+    toast.style.left = Math.round(left) + 'px';
+    toast.style.top = Math.round(top) + 'px';
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => {
+      try { toast.hidePopover(); } catch { toast.hidden = true; }
+    }, 2200);
+  }
+
+  async function copyText(text, okMsg, anchorEl) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        showToast(okMsg || t('copiedUrl'), anchorEl);
+        return true;
+      }
+    } catch {}
+    const row = $('copyFallbackRow');
+    if (row) {
+      $('copyFallbackLabel').textContent = t('copyFallback');
+      const inp = $('copyFallbackInput');
+      inp.value = text;
+      row.hidden = false;
+      inp.focus();
+      inp.select();
+    }
+    showToast(okMsg || t('copiedUrl'), anchorEl);
+    return false;
+  }
+
+  // Subtle Web Audio wood/tile click sound (never silent keep-alive)
+  let audioCtx = null;
+  function playClick(high) {
+    if (!soundOn || typeof AudioContext === 'undefined') return;
+    try {
+      if (!audioCtx) audioCtx = new AudioContext();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(high ? 520 : 340, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.055);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.065);
+    } catch {}
+  }
+
+  // Coordinate conversions (pointy-top hex)
+  function axialToPixel(q, r) {
+    return {
+      x: HEX_R * SQRT3 * (q + r / 2),
+      y: HEX_R * 1.5 * r
+    };
+  }
+
+  function hexPoints(cx, cy, r) {
+    const pts = [];
+    for (let i = 0; i < 6; i++) {
+      const ang = (Math.PI / 180) * (60 * i - 30);
+      pts.push((cx + r * Math.cos(ang)).toFixed(2) + ',' + (cy + r * Math.sin(ang)).toFixed(2));
+    }
+    return pts.join(' ');
+  }
+
+  function svgEl(tag, attrs) {
+    const el = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+    }
+    return el;
+  }
+
+  // Vector insect glyph inside hex tile
+  function createInsectGlyph(type, strokeColor, fillColor) {
+    const g = svgEl('g', { stroke: strokeColor, fill: 'none', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    if (type === 'Q') {
+      // Crown + Bee stripes
+      g.appendChild(svgEl('path', { d: 'M-9,-3 L-6,-10 L0,-5 L6,-10 L9,-3 Z', fill: fillColor }));
+      g.appendChild(svgEl('ellipse', { cx: 0, cy: 5, rx: 8, ry: 6, fill: fillColor }));
+      g.appendChild(svgEl('line', { x1: -6, y1: 3, x2: 6, y2: 3 }));
+      g.appendChild(svgEl('line', { x1: -6, y1: 7, x2: 6, y2: 7 }));
+    } else if (type === 'B') {
+      // Beetle shell + horns
+      g.appendChild(svgEl('ellipse', { cx: 0, cy: 2, rx: 8, ry: 10, fill: fillColor }));
+      g.appendChild(svgEl('line', { x1: 0, y1: -8, x2: 0, y2: 12 }));
+      g.appendChild(svgEl('path', { d: 'M-4,-8 L-7,-13 M4,-8 L7,-13' }));
+    } else if (type === 'G') {
+      // Grasshopper leap silhouette
+      g.appendChild(svgEl('path', { d: 'M-10,4 Q0,-6 10,2', 'stroke-width': '2.4' }));
+      g.appendChild(svgEl('path', { d: 'M-2,2 L-7,-8 L-11,6 M3,2 L9,-7 L11,7' }));
+      g.appendChild(svgEl('circle', { cx: 9, cy: 0, r: 2.2, fill: fillColor }));
+    } else if (type === 'S') {
+      // Spider body + 8 legs
+      g.appendChild(svgEl('circle', { cx: 0, cy: 3, r: 5.5, fill: fillColor }));
+      g.appendChild(svgEl('circle', { cx: 0, cy: -5, r: 3.2, fill: fillColor }));
+      g.appendChild(svgEl('path', { d: 'M-4,-3 L-11,-9 M-5,0 L-12,-2 M-5,3 L-12,6 M-4,6 L-10,12 M4,-3 L11,-9 M5,0 L12,-2 M5,3 L12,6 M4,6 L10,12' }));
+    } else if (type === 'A') {
+      // Soldier Ant 3-segment body + antennae
+      g.appendChild(svgEl('circle', { cx: 0, cy: -8, r: 3.4, fill: fillColor }));
+      g.appendChild(svgEl('circle', { cx: 0, cy: -1, r: 3.2, fill: fillColor }));
+      g.appendChild(svgEl('ellipse', { cx: 0, cy: 7, rx: 4.5, ry: 5.2, fill: fillColor }));
+      g.appendChild(svgEl('path', { d: 'M-2,-11 L-6,-15 M2,-11 L6,-15 M-3,-1 L-10,-4 M3,-1 L10,-4 M-3,2 L-10,6 M3,2 L10,6' }));
+    } else if (type === 'M') {
+      // Mosquito wings + proboscis
+      g.appendChild(svgEl('line', { x1: 0, y1: -14, x2: 0, y2: 11, 'stroke-width': '2.2' }));
+      g.appendChild(svgEl('ellipse', { cx: -6, cy: -1, rx: 5.5, ry: 3, transform: 'rotate(-25 -6 -1)', fill: fillColor }));
+      g.appendChild(svgEl('ellipse', { cx: 6, cy: -1, rx: 5.5, ry: 3, transform: 'rotate(25 6 -1)', fill: fillColor }));
+    } else if (type === 'L') {
+      // Ladybug spotted dome
+      g.appendChild(svgEl('circle', { cx: 0, cy: 2, r: 8.5, fill: fillColor }));
+      g.appendChild(svgEl('path', { d: 'M-5,-5 Q0,-11 5,-5 Z', fill: strokeColor }));
+      g.appendChild(svgEl('line', { x1: 0, y1: -6, x2: 0, y2: 10 }));
+      g.appendChild(svgEl('circle', { cx: -3.5, cy: 1, r: 1.4, fill: strokeColor }));
+      g.appendChild(svgEl('circle', { cx: 3.5, cy: 1, r: 1.4, fill: strokeColor }));
+      g.appendChild(svgEl('circle', { cx: -3, cy: 6, r: 1.4, fill: strokeColor }));
+      g.appendChild(svgEl('circle', { cx: 3, cy: 6, r: 1.4, fill: strokeColor }));
+    } else if (type === 'P') {
+      // Pillbug segmented oval
+      g.appendChild(svgEl('ellipse', { cx: 0, cy: 0, rx: 8.5, ry: 10.5, fill: fillColor }));
+      g.appendChild(svgEl('line', { x1: -7.5, y1: -4, x2: 7.5, y2: -4 }));
+      g.appendChild(svgEl('line', { x1: -8.2, y1: 0, x2: 8.2, y2: 0 }));
+      g.appendChild(svgEl('line', { x1: -7.5, y1: 4, x2: 7.5, y2: 4 }));
+    }
+    return g;
+  }
+
+  // Rebuild `state` from `baseState` + `moveHistory[0..viewPly-1]`
+  function rebuildStateAt(ply) {
+    viewPly = Math.max(0, Math.min(moveHistory.length, ply));
+    state = baseState.clone();
+    for (let i = 0; i < viewPly; i++) {
+      state.makeMove(moveHistory[i].move, true);
+    }
+    selectedHandId = -1;
+    selectedBoardCell = -1;
+    legalMovesCache = state.generateMoves();
+    lastEval = null;
+  }
+
+  function currentActiveState() {
+    if (mode === 'setup' && setupState) return setupState;
+    return state;
+  }
+
+  // Auto-fit camera around occupied cells (+ 1 ring margin)
+  function updateCameraAuto() {
+    if (cam.manual) return;
+    const st = currentActiveState();
+    const cells = st.occupied;
+    if (cells.length === 0) {
+      cam.cx = 0; cam.cy = 0; cam.zoom = 1;
+      return;
+    }
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (let i = 0; i < cells.length; i++) {
+      const p = axialToPixel(E.unpackQ(cells[i]), E.unpackR(cells[i]));
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.y > maxY) maxY = p.y;
+    }
+    cam.cx = (minX + maxX) / 2;
+    cam.cy = (minY + maxY) / 2;
+    const spanX = (maxX - minX) + HEX_R * 6.5;
+    const spanY = (maxY - minY) + HEX_R * 6.0;
+    const needZoom = Math.min(440 / spanX, 360 / spanY, 1.35);
+    cam.zoom = Math.max(0.32, Math.min(1.35, needZoom));
+  }
+
+  function applyViewBox() {
+    const svg = $('boardSvg');
+    if (!svg) return;
+    const w = 440 / cam.zoom;
+    const h = 360 / cam.zoom;
+    svg.setAttribute('viewBox', `${(cam.cx - w / 2).toFixed(1)} ${(cam.cy - h / 2).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
+  }
+
+  function isHumanTurn() {
+    if (mode === 'spectate' || mode === 'setup') return false;
+    if (mode === 'study') return studyGuess;
+    if (mode === 'local') return !state.outcome;
+    if (mode === 'online') return pvpConnected && !state.outcome && state.turn === pvpMySide && viewPly === moveHistory.length;
+    return !state.outcome && state.turn === humanSide && !aiThinking;
+  }
+
+  function canUseEval() {
+    if (mode === 'online') return BoardPvP.canUseAssist(pvpRules, pvpMySide);
+    if (mode === 'local') return BoardPvP.canUseAssist(pvpRules, state.turn);
+    return true;
+  }
+
+  function computeTargetHexes() {
+    const st = currentActiveState();
+    const map = new Map(); // cellIdx -> move[]
+    if (mode === 'setup') {
+      if (setupSelectedId !== -1) {
+        if (st.occupied.length === 0) {
+          map.set(E.pack(0, 0), [{ type: 'setup-place', pieceId: setupSelectedId, to: E.pack(0, 0) }]);
+        } else {
+          // Allow placing adjacent to any occupied cell, OR stacking if Beetle/Mosquito
+          const tType = E.PIECES[setupSelectedId].type;
+          const seen = new Set();
+          for (const c of st.occupied) {
+            if (tType === 'B' || tType === 'M') {
+              map.set(c, [{ type: 'setup-stack', pieceId: setupSelectedId, to: c }]);
+            }
+            for (let d = 0; d < 6; d++) {
+              const nb = c + E.DIR_OFFSETS[d];
+              if (st.cellHeight[nb] === 0 && !seen.has(nb)) {
+                seen.add(nb);
+                map.set(nb, [{ type: 'setup-place', pieceId: setupSelectedId, to: nb }]);
+              }
+            }
+          }
+        }
+      }
+      return map;
+    }
+
+    if (!isHumanTurn()) return map;
+    for (const m of legalMovesCache) {
+      if (selectedHandId !== -1 && m.type === 'place' && m.pieceId === selectedHandId) {
+        if (!map.has(m.to)) map.set(m.to, []);
+        map.get(m.to).push(m);
+      } else if (selectedBoardCell !== -1 && m.type === 'move' && m.from === selectedBoardCell) {
+        if (!map.has(m.to)) map.set(m.to, []);
+        map.get(m.to).push(m);
+      }
+    }
+    return map;
+  }
+
+  // Render the entire SVG hex board
+  function renderBoard() {
+    const svg = $('boardSvg');
+    if (!svg) return;
+    const st = currentActiveState();
+    updateCameraAuto();
+    applyViewBox();
+
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    const targets = computeTargetHexes();
+
+    // 1. Subtle background grid hint when board is empty
+    if (st.occupied.length === 0) {
+      const origin = E.pack(0, 0);
+      const p = axialToPixel(0, 0);
+      const isTarget = targets.has(origin);
+      const poly = svgEl('polygon', {
+        points: hexPoints(p.x, p.y, HEX_R - 1),
+        fill: isTarget ? 'rgba(56, 87, 74, 0.18)' : 'rgba(56, 87, 74, 0.06)',
+        stroke: isTarget ? '#38574a' : '#bdb5a3',
+        'stroke-width': isTarget ? '2.4' : '1.5',
+        'stroke-dasharray': isTarget ? '5 3' : '4 4',
+        style: 'cursor:pointer'
+      });
+      poly.addEventListener('click', () => onHexClick(origin, targets));
+      svg.appendChild(poly);
+    }
+
+    // 2. Empty target hexes (valid placements / moves)
+    for (const [cellIdx, mvList] of targets.entries()) {
+      if (st.cellHeight[cellIdx] > 0) continue; // stacked target rendered on top of piece below
+      const p = axialToPixel(E.unpackQ(cellIdx), E.unpackR(cellIdx));
+      const isWarp = mvList[0] && mvList[0].warpBy !== undefined;
+      const g = svgEl('g', { style: 'cursor:pointer' });
+      g.appendChild(svgEl('polygon', {
+        points: hexPoints(p.x, p.y, HEX_R - 1.5),
+        fill: isWarp ? 'rgba(33, 140, 141, 0.22)' : 'rgba(56, 87, 74, 0.2)',
+        stroke: isWarp ? '#218c8d' : '#38574a',
+        'stroke-width': '2.2',
+        'stroke-dasharray': '5 3'
+      }));
+      g.appendChild(svgEl('circle', {
+        cx: p.x, cy: p.y, r: 5,
+        fill: isWarp ? '#218c8d' : '#38574a',
+        opacity: '0.8'
+      }));
+      g.addEventListener('click', e => { e.stopPropagation(); onHexClick(cellIdx, targets); });
+      svg.appendChild(g);
+    }
+
+    // 3. Last move highlight
+    const lastRec = (mode !== 'setup' && viewPly > 0) ? moveHistory[viewPly - 1] : null;
+    const lastFrom = lastRec && lastRec.move ? lastRec.move.from : -1;
+    const lastTo = lastRec && lastRec.move ? lastRec.move.to : -1;
+
+    // 4. Occupied hexes
+    for (let i = 0; i < st.occupied.length; i++) {
+      const cellIdx = st.occupied[i];
+      const topId = st.cellTop[cellIdx];
+      const def = E.PIECES[topId];
+      const h = st.cellHeight[cellIdx];
+      const p = axialToPixel(E.unpackQ(cellIdx), E.unpackR(cellIdx));
+      const isWhite = def.color === 'w';
+      const isSelected = cellIdx === selectedBoardCell;
+      const isTarget = targets.has(cellIdx);
+      const isLast = cellIdx === lastTo;
+      const accent = PIECE_COLOR[def.type] || '#38574a';
+
+      const g = svgEl('g', {
+        transform: `translate(${p.x.toFixed(1)}, ${p.y.toFixed(1)})`,
+        style: 'cursor:pointer'
+      });
+
+      // Stacked layer depth shadow
+      if (h > 1) {
+        for (let lv = Math.min(h - 1, 3); lv >= 1; lv--) {
+          g.appendChild(svgEl('polygon', {
+            points: hexPoints(0, lv * 4, HEX_R - 1),
+            fill: lv % 2 === 0 ? '#5c5850' : '#c9c0ae',
+            stroke: '#4a463f',
+            'stroke-width': '1'
+          }));
+        }
+      }
+
+      // Main tile body
+      g.appendChild(svgEl('polygon', {
+        points: hexPoints(0, 0, HEX_R - 1.2),
+        fill: isWhite ? '#fffdf7' : '#2b2c2f',
+        stroke: isSelected ? '#38574a' : (isTarget ? '#c0392b' : (isLast ? '#d49b2a' : (isWhite ? '#c3b8a2' : '#4a4c52'))),
+        'stroke-width': (isSelected || isTarget || isLast) ? '3' : '1.6'
+      }));
+
+      // Colored inner ring
+      g.appendChild(svgEl('polygon', {
+        points: hexPoints(0, 0, HEX_R - 5.5),
+        fill: 'none',
+        stroke: accent,
+        'stroke-width': '1.2',
+        opacity: isWhite ? '0.55' : '0.75'
+      }));
+
+      // Insect glyph
+      const glyph = createInsectGlyph(
+        def.type,
+        isWhite ? '#2c2a26' : '#f4f1e8',
+        accent
+      );
+      g.appendChild(glyph);
+
+      // Stack count badge (e.g. ×2)
+      if (h > 1) {
+        g.appendChild(svgEl('circle', { cx: 14, cy: -13, r: 8.5, fill: '#d49b2a', stroke: '#fff', 'stroke-width': '1.2' }));
+        const txt = svgEl('text', {
+          x: 14, y: -9.5, 'text-anchor': 'middle', 'font-size': '10', 'font-weight': '700', fill: '#fff'
+        });
+        txt.textContent = '×' + h;
+        g.appendChild(txt);
+      }
+
+      // Target climb ring
+      if (isTarget) {
+        g.appendChild(svgEl('polygon', {
+          points: hexPoints(0, 0, HEX_R - 3),
+          fill: 'rgba(192, 57, 43, 0.16)',
+          stroke: '#c0392b',
+          'stroke-width': '2',
+          'stroke-dasharray': '4 3'
+        }));
+      }
+
+      g.addEventListener('click', e => { e.stopPropagation(); onHexClick(cellIdx, targets); });
+      svg.appendChild(g);
+    }
+
+    // 5. Last move origin indicator (if now empty)
+    if (lastFrom >= 0 && st.cellHeight[lastFrom] === 0) {
+      const p = axialToPixel(E.unpackQ(lastFrom), E.unpackR(lastFrom));
+      svg.appendChild(svgEl('polygon', {
+        points: hexPoints(p.x, p.y, HEX_R - 4),
+        fill: 'none',
+        stroke: '#d49b2a',
+        'stroke-width': '1.6',
+        'stroke-dasharray': '3 3',
+        opacity: '0.75'
+      }));
+    }
+
+    // 6. Eval best move arrow overlay
+    if (evalOn && lastEval && lastEval.bestMove && lastEval.bestMove.type !== 'pass' && mode !== 'setup') {
+      const bm = lastEval.bestMove;
+      const toP = axialToPixel(E.unpackQ(bm.to), E.unpackR(bm.to));
+      if (bm.type === 'move' && bm.from >= 0) {
+        const fromP = axialToPixel(E.unpackQ(bm.from), E.unpackR(bm.from));
+        svg.appendChild(svgEl('line', {
+          x1: fromP.x, y1: fromP.y, x2: toP.x, y2: toP.y,
+          stroke: '#38574a', 'stroke-width': '4.5', 'stroke-linecap': 'round', opacity: '0.78'
+        }));
+        svg.appendChild(svgEl('circle', { cx: toP.x, cy: toP.y, r: 7, fill: '#38574a', opacity: '0.9' }));
+      } else if (bm.type === 'place') {
+        svg.appendChild(svgEl('polygon', {
+          points: hexPoints(toP.x, toP.y, HEX_R - 2),
+          fill: 'rgba(56, 87, 74, 0.25)', stroke: '#38574a', 'stroke-width': '3'
+        }));
+        const lbl = svgEl('text', {
+          x: toP.x, y: toP.y + 4, 'text-anchor': 'middle', 'font-size': '13', 'font-weight': '800', fill: '#38574a'
+        });
+        lbl.textContent = E.PIECES[bm.pieceId].type;
+        svg.appendChild(lbl);
+      }
+    }
+  }
+
+  function renderHands() {
+    const st = currentActiveState();
+    const bottomColor = (mode === 'online' ? pvpMySide : (mode === 'solo' ? humanSide : 'w'));
+    const topColor = bottomColor === 'w' ? 'b' : 'w';
+
+    $('handTopLabel').textContent = topColor === 'w' ? t('handWhite') : t('handBlack');
+    $('handBottomLabel').textContent = bottomColor === 'w' ? t('handWhite') : t('handBlack');
+
+    renderSingleHand($('handTop'), st, topColor);
+    renderSingleHand($('handBottom'), st, bottomColor);
+  }
+
+  function renderSingleHand(container, st, color) {
+    container.textContent = '';
+    const sideIdx = color === 'w' ? 0 : 1;
+    const startId = sideIdx * 14;
+    const groups = new Map(); // type -> { repId, count }
+
+    for (let i = 0; i < 14; i++) {
+      const id = startId + i;
+      if (!E.isPieceEnabled(id, st.rules)) continue;
+      if (st.piecePos[id] !== -1) continue;
+      const type = E.PIECES[id].type;
+      if (!groups.has(type)) groups.set(type, { repId: id, count: 0 });
+      groups.get(type).count++;
+    }
+
+    const activeSel = mode === 'setup' ? setupSelectedId : selectedHandId;
+    const canPick = mode === 'setup' || (isHumanTurn() && st.turn === color);
+
+    for (const [type, info] of groups.entries()) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'hand-chip ' + (color === 'w' ? 'white-chip' : 'black-chip') + (activeSel === info.repId ? ' selected' : '');
+      const hasLegal = mode === 'setup' || legalMovesCache.some(m => m.type === 'place' && m.pieceId === info.repId);
+      btn.disabled = !canPick || !hasLegal;
+      btn.dataset.pieceId = String(info.repId);
+
+      const dot = document.createElement('span');
+      dot.style.display = 'inline-block';
+      dot.style.width = '8px';
+      dot.style.height = '8px';
+      dot.style.borderRadius = '50%';
+      dot.style.background = PIECE_COLOR[type] || '#38574a';
+      btn.appendChild(dot);
+
+      const nm = document.createElement('span');
+      nm.textContent = t('piece' + type);
+      btn.appendChild(nm);
+
+      if (info.count > 1) {
+        const cnt = document.createElement('span');
+        cnt.className = 'chip-count';
+        cnt.textContent = '×' + info.count;
+        btn.appendChild(cnt);
+      }
+
+      btn.addEventListener('click', () => {
+        if (mode === 'setup') {
+          setupSelectedId = setupSelectedId === info.repId ? -1 : info.repId;
+          renderAll();
+          return;
+        }
+        selectedBoardCell = -1;
+        selectedHandId = selectedHandId === info.repId ? -1 : info.repId;
+        renderAll();
+      });
+      container.appendChild(btn);
+    }
+  }
+
+  function renderMoveLog() {
+    const log = $('moveLog');
+    if (!log) return;
+    log.textContent = '';
+
+    const startBtn = document.createElement('button');
+    startBtn.type = 'button';
+    startBtn.className = 'move-chip' + (viewPly === 0 ? ' active' : '');
+    startBtn.textContent = t('studyStartChip');
+    startBtn.addEventListener('click', () => {
+      if (mode === 'online' || mode === 'spectate') return;
+      rebuildStateAt(0);
+      renderAll();
+      if (evalOn) runEval();
+    });
+    log.appendChild(startBtn);
+
+    for (let i = 0; i < moveHistory.length; i++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'move-chip' + (viewPly === i + 1 ? ' active' : '');
+      const num = document.createElement('span');
+      num.className = 'ply-num';
+      num.textContent = (i + 1) + '.';
+      btn.appendChild(num);
+      btn.appendChild(document.createTextNode(moveHistory[i].uhp));
+      btn.addEventListener('click', () => {
+        if (mode === 'online' || mode === 'spectate') return;
+        rebuildStateAt(i + 1);
+        renderAll();
+        if (evalOn) runEval();
+      });
+      log.appendChild(btn);
+    }
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function renderStatus() {
+    const st = currentActiveState();
+    const badge = $('modeBadge');
+    const modeMap = {
+      solo: t('modeSolo'),
+      local: t('modeLocal'),
+      online: t('modeOnline'),
+      spectate: t('modeSpectate'),
+      study: t('modeStudy'),
+      setup: t('modeSetup')
+    };
+    badge.textContent = modeMap[mode] || '';
+
+    const ruleParts = [
+      (st.rules.mosquito || st.rules.ladybug || st.rules.pillbug) ? t('rulePlm') : t('ruleBase'),
+      st.rules.tournament ? t('ruleTournament') : t('ruleCasual')
+    ];
+    $('ruleTag').textContent = ruleParts.join(' · ');
+
+    const statusEl = $('statusText');
+    const metaEl = $('statusMeta');
+    const resumeBtn = $('resumeAiBtn');
+    const backStudyBtn = $('backToStudyBtn');
+
+    resumeBtn.hidden = !(mode === 'solo' && !state.outcome && state.turn !== humanSide && !aiThinking);
+    backStudyBtn.hidden = !returnToStudy;
+
+    if (mode === 'setup') {
+      statusEl.textContent = t('modeSetup') + ' · ' + (st.turn === 'w' ? t('whiteFirst') : t('blackFirst'));
+      metaEl.textContent = '';
+      return;
+    }
+
+    const wSur = st.queenSurroundedCount('w');
+    const bSur = st.queenSurroundedCount('b');
+    metaEl.textContent = `⬜Q ${wSur}/6 · ⬛Q ${bSur}/6`;
+
+    if (st.outcome) {
+      if (st.outcome.winner === 'draw') {
+        statusEl.textContent = st.outcome.reason === 'repetition' ? t('drawRep') : t('drawBoth');
+      } else {
+        const winSide = st.outcome.winner === 'w' ? t('sideWhite') : t('sideBlack');
+        statusEl.textContent = t('winQueen', { side: winSide });
+      }
+      return;
+    }
+
+    if (aiThinking) {
+      statusEl.textContent = t('aiThinking');
+      return;
+    }
+
+    const sideName = st.turn === 'w' ? t('sideWhite') : t('sideBlack');
+    const sideTurns = st.turn === 'w' ? st.whiteTurns : st.blackTurns;
+    if (!st.queenOnBoard(st.turn) && sideTurns >= 3) {
+      statusEl.textContent = `${sideName} · ${t('turnMustQueen')}`;
+    } else if (mode === 'solo') {
+      statusEl.textContent = st.turn === humanSide ? t('yourTurn', { side: sideName }) : t('aiTurn');
+    } else {
+      statusEl.textContent = t('yourTurn', { side: sideName });
+    }
+  }
+
+  function renderControls() {
+    $('playBar').hidden = (mode === 'setup' || mode === 'study');
+    $('setupBar').hidden = (mode !== 'setup');
+    $('studyBar').hidden = (mode !== 'study');
+    $('levelSelect').hidden = (mode !== 'solo');
+    $('pvpRoomBadge').hidden = !(mode === 'online' || mode === 'spectate');
+    $('pvpRulesBtn').hidden = !(mode === 'online' || mode === 'local');
+
+    if (mode === 'online' || mode === 'spectate') {
+      const specSuffix = pvpSpectatorCount > 0 ? ` · 👁${pvpSpectatorCount}` : '';
+      $('pvpRoomBadge').textContent = `#${pvpRoomCode}${specSuffix}`;
+    }
+
+    $('undoBtn').disabled = (mode === 'spectate' || viewPly === 0 || (mode === 'online' && pvpRules.undo === 'none'));
+    $('redoBtn').disabled = (mode === 'online' || mode === 'spectate' || viewPly >= moveHistory.length);
+    $('swapBtn').disabled = (mode === 'online' || mode === 'spectate');
+    $('evalBtn').disabled = !canUseEval();
+    $('evalBtn').setAttribute('aria-pressed', String(evalOn));
+    $('evalBarWrap').hidden = !evalOn || !lastEval || mode === 'setup';
+
+    if (mode === 'setup' && setupState) {
+      $('setupTurnBtn').textContent = setupState.turn === 'w' ? t('whiteFirst') : t('blackFirst');
+      $('setupRulesBtn').textContent = setupState.rules.pillbug ? t('rulePlm') : t('ruleBase');
+    }
+  }
+
+  function renderEvalBar() {
+    const wrap = $('evalBarWrap');
+    if (!evalOn || !lastEval || mode === 'setup') {
+      wrap.hidden = true;
+      return;
+    }
+    wrap.hidden = false;
+    $('evalBarWhite').style.width = lastEval.whiteWinPct + '%';
+    const bestTxt = lastEval.bestUhp ? ` · ${lastEval.bestUhp}` : '';
+    $('evalBarText').textContent = `⬜ ${lastEval.whiteWinPct}% / ⬛ ${lastEval.blackWinPct}% (d${lastEval.depth})${bestTxt}`;
+  }
+
+  function renderAll() {
+    renderBoard();
+    renderHands();
+    renderStatus();
+    renderControls();
+    renderMoveLog();
+    renderEvalBar();
+  }
+
+  // Click handler on any hex
+  function onHexClick(cellIdx, targets) {
+    const st = currentActiveState();
+
+    // Setup mode interaction
+    if (mode === 'setup') {
+      if (targets.has(cellIdx)) {
+        const act = targets.get(cellIdx)[0];
+        setupState._pushPieceOnCell(act.pieceId, act.to);
+        setupSelectedId = -1;
+        $('setupStatus').textContent = '';
+        playClick(true);
+        renderAll();
+        return;
+      }
+      if (st.cellHeight[cellIdx] > 0) {
+        const topId = st.cellTop[cellIdx];
+        setupState._popPieceFromCell(topId);
+        $('setupStatus').textContent = '';
+        playClick(false);
+        renderAll();
+      }
+      return;
+    }
+
+    // Show stack details when clicking a stacked hex
+    if (st.cellHeight[cellIdx] > 1) {
+      const stack = st.getStack(cellIdx).map(id => {
+        const d = E.PIECES[id];
+        return (d.color === 'w' ? '⬜' : '⬛') + t('piece' + d.type);
+      });
+      $('stackBanner').textContent = t('stackInfo', { n: stack.length, list: stack.join(' → ') });
+      $('stackBanner').hidden = false;
+    } else {
+      $('stackBanner').hidden = true;
+    }
+
+    if (!isHumanTurn()) return;
+
+    // 1. If clicked a valid target hex, execute move!
+    if (targets.has(cellIdx)) {
+      const mv = targets.get(cellIdx)[0];
+      if (mode === 'study') {
+        handleStudyGuessMove(mv);
+      } else {
+        commitMove(mv, true);
+      }
+      return;
+    }
+
+    // 2. Otherwise select a board piece if it has legal moves (including Pillbug warp targets!)
+    if (st.cellHeight[cellIdx] > 0) {
+      const hasMoves = legalMovesCache.some(m => m.type === 'move' && m.from === cellIdx);
+      if (hasMoves) {
+        selectedHandId = -1;
+        selectedBoardCell = selectedBoardCell === cellIdx ? -1 : cellIdx;
+        renderAll();
+        return;
+      }
+    }
+
+    // Deselect
+    selectedHandId = -1;
+    selectedBoardCell = -1;
+    renderAll();
+  }
+
+  function commitMove(move, fromLocalUser) {
+    // Truncate future branch if user plays from a historical ply
+    if (viewPly < moveHistory.length) {
+      moveHistory = moveHistory.slice(0, viewPly);
+    }
+    const uhp = state.formatMoveUHP(move);
+    state.makeMove(move, true);
+    moveHistory.push({ move, uhp });
+    viewPly = moveHistory.length;
+    selectedHandId = -1;
+    selectedBoardCell = -1;
+    legalMovesCache = state.generateMoves();
+    lastEval = null;
+    playClick(move.type === 'place');
+
+    if (fromLocalUser && mode === 'online' && pvpSession) {
+      pvpSession.send({ type: 'move', uhp, ply: viewPly });
+      if (pvpRole === 'host') broadcastSpectatorSync();
+    }
+
+    saveLocalState();
+    renderAll();
+
+    // Auto-pass if the next player has only 'pass'
+    if (!state.outcome && legalMovesCache.length === 1 && legalMovesCache[0].type === 'pass') {
+      const passSide = state.turn === 'w' ? t('sideWhite') : t('sideBlack');
+      showToast(t('turnAutoPass', { side: passSide }));
+      setTimeout(() => {
+        if (!state.outcome && legalMovesCache.length === 1 && legalMovesCache[0].type === 'pass') {
+          commitMove(legalMovesCache[0], fromLocalUser && mode === 'online' && state.turn === pvpMySide);
+        }
+      }, 450);
+      return;
+    }
+
+    if (evalOn && canUseEval()) runEval();
+    maybeTriggerAI();
+  }
+
+  function maybeTriggerAI() {
+    clearTimeout(aiTimer);
+    if (mode !== 'solo' || state.outcome || state.turn === humanSide || viewPly !== moveHistory.length) {
+      aiThinking = false;
+      return;
+    }
+    aiThinking = true;
+    renderStatus();
+    aiTimer = setTimeout(() => {
+      try {
+        const mv = AI.chooseMove(state, level);
+        aiThinking = false;
+        if (mv) commitMove(mv, false);
+      } catch {
+        aiThinking = false;
+        renderAll();
+      }
+    }, 60);
+  }
+
+  function runEval() {
+    if (!evalOn || !canUseEval() || mode === 'setup') return;
+    const oppLv = mode === 'solo' ? level : 6;
+    const hSide = mode === 'solo' ? humanSide : null;
+    lastEval = AI.evaluatePosition(state, {
+      profile: evalProfile,
+      opponentLevel: oppLv,
+      humanSide: hSide
+    });
+    renderBoard();
+    renderEvalBar();
+  }
+
+  function startNewGame(opts = {}) {
+    clearTimeout(aiTimer);
+    stopStudyAutoPlay();
+    aiThinking = false;
+    returnToStudy = null;
+    if (opts.rules) rules = E.defaultRules(opts.rules);
+    if (opts.humanSide) humanSide = opts.humanSide;
+    if (opts.mode) mode = opts.mode;
+
+    baseState = opts.startState ? opts.startState.clone() : new E.HiveState(rules);
+    rules = { ...baseState.rules };
+    moveHistory = [];
+    viewPly = 0;
+    cam.manual = false;
+    rebuildStateAt(0);
+    saveLocalState();
+    renderAll();
+    if (evalOn && canUseEval()) runEval();
+    maybeTriggerAI();
+  }
+
+  // ===== Study Mode =====
+  function openStudyDialog() {
+    renderStudyDialog();
+    $('studyDialog').showModal();
+  }
+
+  function renderStudyDialog() {
+    const catsEl = $('studyCats');
+    catsEl.textContent = '';
+    for (const c of Classics.CATEGORIES) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'seg-btn';
+      btn.setAttribute('aria-pressed', String(studyCat === c.id));
+      btn.textContent = t(c.key);
+      btn.addEventListener('click', () => { studyCat = c.id; renderStudyDialog(); });
+      catsEl.appendChild(btn);
+    }
+
+    const q = ($('studySearch').value || '').trim().toLowerCase();
+    const listEl = $('studyList');
+    listEl.textContent = '';
+    for (const g of Classics.GAMES) {
+      if (studyCat !== 'all' && g.cat !== studyCat) continue;
+      const title = Classics.getTitle(g, lang);
+      const note = Classics.getNote(g, lang);
+      if (q && !title.toLowerCase().includes(q) && !note.toLowerCase().includes(q)) continue;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'study-item';
+      const strong = document.createElement('strong');
+      strong.textContent = title;
+      const sm = document.createElement('small');
+      sm.textContent = note;
+      btn.appendChild(strong);
+      btn.appendChild(sm);
+      btn.addEventListener('click', () => {
+        $('studyDialog').close();
+        loadStudyGame(g);
+      });
+      listEl.appendChild(btn);
+    }
+  }
+
+  function loadStudyGame(g) {
+    leavePvpIfActive();
+    stopStudyAutoPlay();
+    mode = 'study';
+    studyGame = g;
+    studyGuess = false;
+    if (g.position) {
+      studyStartState = E.HiveState.fromPositionCode(g.position);
+      studyUhpMoves = (g.solution || []).slice();
+    } else {
+      studyStartState = new E.HiveState(g.rules);
+      studyUhpMoves = (g.moves || []).slice();
+    }
+    baseState = studyStartState.clone();
+    rules = { ...baseState.rules };
+    moveHistory = [];
+    const tmp = baseState.clone();
+    for (const u of studyUhpMoves) {
+      const mv = tmp.parseMoveUHP(u);
+      if (!mv) break;
+      const fmt = tmp.formatMoveUHP(mv);
+      tmp.makeMove(mv, true);
+      moveHistory.push({ move: mv, uhp: fmt });
+    }
+    studyPly = 0;
+    cam.manual = false;
+    rebuildStateAt(0);
+    $('studyTitle').textContent = Classics.getTitle(g, lang);
+    const note = Classics.getNote(g, lang);
+    $('studyNote').textContent = note;
+    $('studyNote').hidden = !note;
+    $('studyStatus').textContent = '';
+    $('studyGuessBtn').setAttribute('aria-pressed', 'false');
+    renderStudyMoves();
+    renderAll();
+  }
+
+  function renderStudyMoves() {
+    const box = $('studyMoves');
+    box.textContent = '';
+    const s0 = document.createElement('button');
+    s0.type = 'button';
+    s0.className = 'move-chip' + (viewPly === 0 ? ' active' : '');
+    s0.textContent = t('studyStartChip');
+    s0.addEventListener('click', () => goStudyPly(0));
+    box.appendChild(s0);
+    for (let i = 0; i < moveHistory.length; i++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'move-chip' + (viewPly === i + 1 ? ' active' : '');
+      b.textContent = (i + 1) + '. ' + moveHistory[i].uhp;
+      b.addEventListener('click', () => goStudyPly(i + 1));
+      box.appendChild(b);
+    }
+  }
+
+  function goStudyPly(ply) {
+    studyPly = Math.max(0, Math.min(moveHistory.length, ply));
+    rebuildStateAt(studyPly);
+    renderStudyMoves();
+    renderAll();
+    if (evalOn) runEval();
+  }
+
+  function handleStudyGuessMove(mv) {
+    if (viewPly >= moveHistory.length) return;
+    const expected = moveHistory[viewPly].move;
+    const match = mv.type === expected.type && mv.pieceId === expected.pieceId && mv.to === expected.to;
+    if (match) {
+      playClick(true);
+      $('studyStatus').textContent = '✓ ' + moveHistory[viewPly].uhp;
+      goStudyPly(viewPly + 1);
+    } else {
+      playClick(false);
+      $('studyStatus').textContent = '✗ ' + state.formatMoveUHP(mv);
+    }
+  }
+
+  function stopStudyAutoPlay() {
+    clearInterval(studyPlayTimer);
+    studyPlayTimer = null;
+    if ($('studyPlayBtn')) $('studyPlayBtn').setAttribute('aria-pressed', 'false');
+  }
+
+  // ===== Endgame Setup =====
+  function enterSetupMode(initialState) {
+    leavePvpIfActive();
+    stopStudyAutoPlay();
+    clearTimeout(aiTimer);
+    aiThinking = false;
+    mode = 'setup';
+    setupState = initialState ? initialState.clone() : state.clone();
+    setupSelectedId = -1;
+    cam.manual = false;
+    $('setupStatus').textContent = '';
+    renderAll();
+  }
+
+  // ===== Share / QR / Export / Import =====
+  function buildShareUrl(extraParams) {
+    const base = window.location.origin && window.location.origin.startsWith('http')
+      ? window.location.origin + window.location.pathname
+      : CFG.publicUrl;
+    const st = currentActiveState();
+    const hashParts = [];
+    if (extraParams && extraParams.room) {
+      return `${base}?room=${encodeURIComponent(extraParams.room)}`;
+    }
+    hashParts.push('pos=' + encodeURIComponent(st.exportPositionCode()));
+    return `${base}#${hashParts.join('&')}`;
+  }
+
+  function renderQrInto(container, url) {
+    container.textContent = '';
+    try {
+      if (typeof QrEncode === 'function') {
+        const svgStr = QrEncode(url, 'svg', { ecc: 'medium', border: 2 });
+        if (svgStr && svgStr.includes('<svg')) {
+          const doc = new DOMParser().parseFromString(svgStr, 'image/svg+xml');
+          const svgNode = doc.documentElement;
+          if (svgNode && svgNode.tagName.toLowerCase() === 'svg') {
+            container.appendChild(document.importNode(svgNode, true));
+            return true;
+          }
+        }
+      }
+    } catch {}
+    return false;
+  }
+
+  function openQrPopup(url) {
+    renderQrInto($('qrBox'), url);
+    $('qrDialog').showModal();
+  }
+
+  function downloadTextFile(filename, content) {
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.setAttribute('href', url);
+    a.setAttribute('download', filename);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function handleImport(targetAction) {
+    const raw = $('importInput').value.trim();
+    const parsed = E.HiveState.parseImport(raw, rules);
+    if (!parsed) {
+      $('importStatus').textContent = t('errImportInvalid');
+      return;
+    }
+    $('importStatus').textContent = '';
+    $('notationDialog').close();
+
+    if (targetAction === 'setup') {
+      enterSetupMode(parsed.state);
+      return;
+    }
+    if (targetAction === 'study') {
+      loadStudyGame({
+        id: 'imported',
+        cat: 'endgame',
+        rules: parsed.rules,
+        title: { en: 'Imported Game', 'zh-TW': '匯入棋譜', 'zh-CN': '导入棋谱' },
+        note: { en: '' },
+        position: parsed.kind === 'position' ? parsed.state.exportPositionCode() : null,
+        moves: parsed.uhpMoves
+      });
+      return;
+    }
+    // Play now
+    leavePvpIfActive();
+    mode = 'solo';
+    rules = parsed.rules;
+    baseState = parsed.kind === 'position' ? parsed.state.clone() : new E.HiveState(parsed.rules);
+    moveHistory = parsed.moves.map((m, idx) => ({ move: m, uhp: parsed.uhpMoves[idx] }));
+    viewPly = moveHistory.length;
+    rebuildStateAt(viewPly);
+    cam.manual = false;
+    saveLocalState();
+    renderAll();
+    maybeTriggerAI();
+  }
+
+  // ===== P2P Online & Local 2P =====
+  function leavePvpIfActive() {
+    if (pvpSession) {
+      try { pvpSession.close(); } catch {}
+      pvpSession = null;
+    }
+    pvpConnected = false;
+    pvpRole = null;
+    pvpRoomCode = '';
+    pvpSpectatorCount = 0;
+    pvpPendingProposal = null;
+    $('pvpConsentBanner').hidden = true;
+  }
+
+  function broadcastSpectatorSync() {
+    if (!pvpSession || pvpRole !== 'host') return;
+    pvpSession.broadcastSpectators({
+      type: 'sync',
+      pos: baseState.exportPositionCode(),
+      uhpMoves: moveHistory.map(m => m.uhp),
+      rules: pvpRules
+    });
+  }
+
+  function openOnlineSession(role, code, hostSide, exp) {
+    leavePvpIfActive();
+    pvpRole = role;
+    pvpRoomCode = code;
+    pvpConnected = false;
+    mode = role === 'spectator' ? 'spectate' : 'online';
+    if (role === 'host') {
+      pvpMySide = hostSide === 'rand' ? (Math.random() < 0.5 ? 'w' : 'b') : hostSide;
+      rules = E.defaultRules({ expansion: exp, tournament: true });
+      baseState = new E.HiveState(rules);
+      moveHistory = [];
+      rebuildStateAt(0);
+    }
+
+    const pvpCallbacks = {
+      onStatus(status) {
+        if (status === 'connected') {
+          pvpConnected = true;
+          if ($('pvpDialog').open) $('pvpDialog').close();
+          if (role === 'host') {
+            pvpSession.send({
+              type: 'init',
+              hostSide: pvpMySide,
+              pos: baseState.exportPositionCode(),
+              uhpMoves: moveHistory.map(m => m.uhp),
+              pvpRules
+            });
+          }
+          showToast(`#${code} connected`);
+          renderAll();
+        } else if (status === 'disconnected' || status === 'closed') {
+          pvpConnected = false;
+          showToast(`#${code} disconnected`);
+          renderAll();
+        }
+      },
+      onSpectator(peerId, count) {
+        pvpSpectatorCount = count;
+        if (peerId && pvpRole === 'host') {
+          pvpSession.sendToSpectator(peerId, {
+            type: 'sync',
+            pos: baseState.exportPositionCode(),
+            uhpMoves: moveHistory.map(m => m.uhp),
+            rules: pvpRules
+          });
+        }
+        renderControls();
+      },
+      onMessage(msg) {
+        handlePvpMessage(msg);
+      }
+    };
+    pvpSession = role === 'host'
+      ? BoardPvP.createRoom('hive', code, pvpCallbacks)
+      : BoardPvP.joinRoom('hive', code, pvpCallbacks);
+    renderAll();
+  }
+
+  function handlePvpMessage(msg) {
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.type === 'init' || msg.type === 'sync') {
+      if (msg.type === 'init') {
+        pvpMySide = msg.hostSide === 'w' ? 'b' : 'w';
+        pvpRules = BoardPvP.normalizeRules(msg.pvpRules);
+      } else if (msg.rules) {
+        pvpRules = BoardPvP.normalizeRules(msg.rules);
+      }
+      const startSt = E.HiveState.fromPositionCode(msg.pos);
+      if (startSt) {
+        baseState = startSt;
+        rules = { ...baseState.rules };
+        moveHistory = [];
+        const tmp = baseState.clone();
+        for (const u of (msg.uhpMoves || [])) {
+          const mv = tmp.parseMoveUHP(u);
+          if (!mv) break;
+          tmp.makeMove(mv, true);
+          moveHistory.push({ move: mv, uhp: u });
+        }
+        rebuildStateAt(moveHistory.length);
+        renderAll();
+      }
+      return;
+    }
+    if (msg.type === 'move') {
+      // Duplicate / out-of-order protection
+      if (typeof msg.ply === 'number' && msg.ply !== viewPly + 1) return;
+      const mv = state.parseMoveUHP(msg.uhp);
+      if (!mv) return; // Strict legality verification
+      commitMove(mv, false);
+      if (pvpRole === 'host') broadcastSpectatorSync();
+      return;
+    }
+    if (msg.type === 'propose-rules') {
+      pvpPendingProposal = { kind: 'rules', rules: BoardPvP.normalizeRules(msg.rules) };
+      $('pvpConsentText').textContent = t('pvpProposeRules');
+      $('pvpConsentBanner').hidden = false;
+      return;
+    }
+    if (msg.type === 'accept-rules') {
+      pvpRules = BoardPvP.normalizeRules(msg.rules);
+      if ($('pvpDialog').open) $('pvpDialog').close();
+      showToast(t('pvpAccept'));
+      renderAll();
+      return;
+    }
+    if (msg.type === 'resign') {
+      state.outcome = { winner: pvpMySide, reason: 'resign' };
+      showToast(t('pvpResign'));
+      renderAll();
+      return;
+    }
+    if (msg.type === 'draw-offer') {
+      pvpPendingProposal = { kind: 'draw' };
+      $('pvpConsentText').textContent = t('pvpOfferDraw');
+      $('pvpConsentBanner').hidden = false;
+      return;
+    }
+    if (msg.type === 'draw-accept') {
+      state.outcome = { winner: 'draw', reason: 'agreement' };
+      renderAll();
+      return;
+    }
+    if (msg.type === 'undo-request') {
+      pvpPendingProposal = { kind: 'undo' };
+      $('pvpConsentText').textContent = t('undo');
+      $('pvpConsentBanner').hidden = false;
+      return;
+    }
+    if (msg.type === 'undo-accept') {
+      if (viewPly > 0) {
+        moveHistory = moveHistory.slice(0, viewPly - 1);
+        rebuildStateAt(moveHistory.length);
+        renderAll();
+      }
+    }
+  }
+
+  // ===== Persistence & URL Hash =====
+  function saveLocalState() {
+    if (mode === 'online' || mode === 'spectate' || mode === 'study' || mode === 'setup') return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        lang,
+        level,
+        humanSide,
+        soundOn,
+        evalProfile,
+        mode,
+        rules,
+        basePos: baseState.exportPositionCode(),
+        uhpMoves: moveHistory.map(m => m.uhp),
+        viewPly
+      }));
+    } catch {}
+  }
+
+  function loadLocalState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const d = JSON.parse(raw);
+      if (d.level >= 1 && d.level <= 6) level = d.level;
+      if (d.humanSide === 'w' || d.humanSide === 'b') humanSide = d.humanSide;
+      if (typeof d.soundOn === 'boolean') soundOn = d.soundOn;
+      if (d.evalProfile) evalProfile = d.evalProfile;
+      if (d.mode === 'local' || d.mode === 'solo') mode = d.mode;
+      if (d.basePos) {
+        const st = E.HiveState.fromPositionCode(d.basePos);
+        if (st) {
+          baseState = st;
+          rules = { ...st.rules };
+          moveHistory = [];
+          const tmp = baseState.clone();
+          for (const u of (d.uhpMoves || [])) {
+            const mv = tmp.parseMoveUHP(u);
+            if (!mv) break;
+            tmp.makeMove(mv, true);
+            moveHistory.push({ move: mv, uhp: u });
+          }
+          rebuildStateAt(typeof d.viewPly === 'number' ? d.viewPly : moveHistory.length);
+          return true;
+        }
+      }
+    } catch {}
+    return false;
+  }
+
+  function applyUrlParams() {
+    const qs = new URLSearchParams(window.location.search);
+    const hash = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+    const lv = Number(hash.get('level'));
+    if (lv >= 1 && lv <= 6) level = lv;
+    const side = hash.get('side');
+    if (side === 'white' || side === 'w') humanSide = 'w';
+    else if (side === 'black' || side === 'b') humanSide = 'b';
+    const r = hash.get('rules');
+    if (r === 'plm') rules = E.defaultRules({ expansion: 'plm', tournament: true });
+    else if (r === 'base') rules = E.defaultRules({ expansion: 'base', tournament: true });
+
+    const pos = hash.get('pos');
+    if (pos) {
+      const st = E.HiveState.fromPositionCode(pos);
+      if (st) {
+        baseState = st;
+        rules = { ...st.rules };
+        moveHistory = [];
+        rebuildStateAt(0);
+      }
+    }
+
+    const room = qs.get('room');
+    if (room && /^\d{4,6}$/.test(room)) {
+      openOnlineSession('guest', room, 'b', 'base');
+    }
+  }
+
+  // ===== Language & Static DOM Bindings =====
+  function applyLanguage(newLang) {
+    lang = newLang;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.title = t('appTitle');
+
+    for (const el of document.querySelectorAll('[data-text]')) {
+      el.textContent = t(el.dataset.text);
+    }
+    for (const el of document.querySelectorAll('[data-html]')) {
+      el.innerHTML = t(el.dataset.html);
+    }
+
+    // Populate level selector
+    const lvSel = $('levelSelect');
+    lvSel.textContent = '';
+    for (let i = 1; i <= 6; i++) {
+      const opt = document.createElement('option');
+      opt.value = String(i);
+      opt.textContent = t('level' + i);
+      if (i === level) opt.selected = true;
+      lvSel.appendChild(opt);
+    }
+
+    renderAll();
+  }
+
+  function initLanguageMenu() {
+    const sel = $('language');
+    const qsLang = new URLSearchParams(window.location.search).get('lang');
+    const savedPref = localStorage.getItem('taione_hive_lang') || 'auto';
+    const resolved = qsLang && messages[qsLang]
+      ? qsLang
+      : (savedPref !== 'auto' && messages[savedPref]
+        ? savedPref
+        : detectLanguage(navigator.languages || [navigator.language], 'en'));
+
+    sel.textContent = '';
+    const autoOpt = document.createElement('option');
+    autoOpt.value = 'auto';
+    autoOpt.textContent = (messages[resolved] || messages.en).auto;
+    sel.appendChild(autoOpt);
+    for (const [code, pack] of Object.entries(messages)) {
+      const opt = document.createElement('option');
+      opt.value = code;
+      opt.textContent = pack.name;
+      sel.appendChild(opt);
+    }
+    sel.value = qsLang ? resolved : savedPref;
+    sel.addEventListener('change', () => {
+      const val = sel.value;
+      try { localStorage.setItem('taione_hive_lang', val); } catch {}
+      const next = val === 'auto' ? detectLanguage(navigator.languages || [navigator.language], 'en') : val;
+      applyLanguage(next);
+      autoOpt.textContent = t('auto');
+    });
+    applyLanguage(resolved);
+  }
+
+  function bindEvents() {
+    // Board pan & wheel zoom
+    const svg = $('boardSvg');
+    svg.addEventListener('pointerdown', e => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      dragState = { id: e.pointerId, x: e.clientX, y: e.clientY, cx: cam.cx, cy: cam.cy, moved: false };
+    });
+    svg.addEventListener('pointermove', e => {
+      if (!dragState || dragState.id !== e.pointerId) return;
+      const dx = e.clientX - dragState.x;
+      const dy = e.clientY - dragState.y;
+      if (!dragState.moved && Math.hypot(dx, dy) < 6) return;
+      dragState.moved = true;
+      svg.classList.add('dragging');
+      const rect = svg.getBoundingClientRect();
+      const scale = (440 / cam.zoom) / Math.max(1, rect.width);
+      cam.manual = true;
+      cam.cx = dragState.cx - dx * scale;
+      cam.cy = dragState.cy - dy * scale;
+      applyViewBox();
+    });
+    const endDrag = () => { dragState = null; svg.classList.remove('dragging'); };
+    svg.addEventListener('pointerup', endDrag);
+    svg.addEventListener('pointercancel', endDrag);
+    svg.addEventListener('wheel', e => {
+      e.preventDefault();
+      cam.manual = true;
+      const factor = e.deltaY < 0 ? 1.1 : 0.91;
+      cam.zoom = Math.max(0.3, Math.min(2.2, cam.zoom * factor));
+      applyViewBox();
+    }, { passive: false });
+
+    $('centerViewBtn').addEventListener('click', () => {
+      cam.manual = false;
+      updateCameraAuto();
+      applyViewBox();
+    });
+
+    // Top controls
+    $('levelSelect').addEventListener('change', e => {
+      level = Number(e.target.value) || 3;
+      saveLocalState();
+      if (evalOn) runEval();
+    });
+
+    $('help').addEventListener('click', () => $('helpDialog').showModal());
+    $('soundToggle').checked = soundOn;
+    $('soundToggle').addEventListener('change', e => { soundOn = e.target.checked; saveLocalState(); });
+
+    $('copySettingsUrlBtn').addEventListener('click', () => {
+      const base = window.location.origin && window.location.origin.startsWith('http')
+        ? window.location.origin + window.location.pathname
+        : CFG.publicUrl;
+      const exp = rules.pillbug ? 'plm' : 'base';
+      const url = `${base}#level=${level}&side=${humanSide === 'w' ? 'white' : 'black'}&rules=${exp}`;
+      copyText(url, t('copiedUrl'), $('copySettingsUrlBtn'));
+    });
+
+    $('quickShareBtn').addEventListener('click', () => {
+      $('exportRoomBox').hidden = !(mode === 'online' || mode === 'spectate');
+      $('notationDialog').showModal();
+    });
+
+    // Play action bar
+    $('undoBtn').addEventListener('click', () => {
+      if (mode === 'online' && pvpSession) {
+        if (pvpRules.undo === 'consent') {
+          pvpSession.send({ type: 'undo-request' });
+          showToast(t('undo'), $('undoBtn'));
+        }
+        return;
+      }
+      if (viewPly <= 0) return;
+      clearTimeout(aiTimer);
+      aiThinking = false;
+      const step = (mode === 'solo' && viewPly >= 2 && state.turn === humanSide) ? 2 : 1;
+      rebuildStateAt(Math.max(0, viewPly - step));
+      saveLocalState();
+      renderAll();
+      if (evalOn) runEval();
+    });
+
+    $('redoBtn').addEventListener('click', () => {
+      if (viewPly >= moveHistory.length) return;
+      rebuildStateAt(viewPly + 1);
+      saveLocalState();
+      renderAll();
+      if (evalOn) runEval();
+    });
+
+    $('swapBtn').addEventListener('click', () => {
+      humanSide = humanSide === 'w' ? 'b' : 'w';
+      saveLocalState();
+      renderAll();
+      maybeTriggerAI();
+    });
+
+    $('resumeAiBtn').addEventListener('click', () => maybeTriggerAI());
+    $('backToStudyBtn').addEventListener('click', () => {
+      if (!returnToStudy) return;
+      const g = returnToStudy;
+      returnToStudy = null;
+      loadStudyGame(g);
+    });
+
+    $('evalBtn').addEventListener('click', () => {
+      evalOn = !evalOn;
+      if (evalOn) runEval();
+      else { lastEval = null; renderAll(); }
+    });
+
+    $('evalProfileSelect').value = evalProfile;
+    $('evalProfileSelect').addEventListener('change', e => {
+      evalProfile = e.target.value;
+      saveLocalState();
+      if (evalOn) runEval();
+    });
+
+    // New game dialog
+    $('newGameQuickBtn').addEventListener('click', () => {
+      $('optSideWhite').setAttribute('aria-pressed', String(humanSide === 'w'));
+      $('optSideBlack').setAttribute('aria-pressed', String(humanSide === 'b'));
+      $('optExpansion').value = rules.pillbug ? 'plm' : 'base';
+      $('optTournament').value = rules.tournament ? '1' : '0';
+      $('newGameDialog').showModal();
+    });
+    $('optSideWhite').addEventListener('click', () => {
+      $('optSideWhite').setAttribute('aria-pressed', 'true');
+      $('optSideBlack').setAttribute('aria-pressed', 'false');
+    });
+    $('optSideBlack').addEventListener('click', () => {
+      $('optSideWhite').setAttribute('aria-pressed', 'false');
+      $('optSideBlack').setAttribute('aria-pressed', 'true');
+    });
+    $('newGameBtn').addEventListener('click', () => {
+      const side = $('optSideWhite').getAttribute('aria-pressed') === 'true' ? 'w' : 'b';
+      const exp = $('optExpansion').value;
+      const trn = $('optTournament').value === '1';
+      $('newGameDialog').close();
+      leavePvpIfActive();
+      startNewGame({ mode: 'solo', humanSide: side, rules: { expansion: exp, tournament: trn } });
+    });
+
+    // Modes dialog
+    $('menuBtn').addEventListener('click', () => $('gameDialog').showModal());
+    $('soloAiBtn').addEventListener('click', () => {
+      $('gameDialog').close();
+      leavePvpIfActive();
+      startNewGame({ mode: 'solo', rules });
+    });
+    $('pvpBtn').addEventListener('click', () => {
+      $('gameDialog').close();
+      openPvpDialog();
+    });
+    $('studyLibraryBtn').addEventListener('click', () => {
+      $('gameDialog').close();
+      openStudyDialog();
+    });
+    $('endgameBtn').addEventListener('click', () => {
+      $('gameDialog').close();
+      enterSetupMode();
+    });
+    $('notationBtn').addEventListener('click', () => {
+      $('gameDialog').close();
+      $('exportRoomBox').hidden = !(mode === 'online' || mode === 'spectate');
+      $('notationDialog').showModal();
+    });
+
+    // Notation / Share dialog
+    $('showQrBtn').addEventListener('click', () => openQrPopup(buildShareUrl()));
+    $('copyShareUrlBtn').addEventListener('click', () => copyText(buildShareUrl(), t('copiedUrl'), $('copyShareUrlBtn')));
+    $('exportRoomLinkBtn').addEventListener('click', () => copyText(buildShareUrl({ room: pvpRoomCode }), t('copiedUrl'), $('exportRoomLinkBtn')));
+    $('exportRoomQrBtn').addEventListener('click', () => openQrPopup(buildShareUrl({ room: pvpRoomCode })));
+    $('copyUhpBtn').addEventListener('click', () => {
+      const uhp = state.exportUHP(moveHistory.slice(0, viewPly).map(m => m.uhp));
+      copyText(uhp, t('copiedUhp'), $('copyUhpBtn'));
+    });
+    $('downloadUhpBtn').addEventListener('click', () => {
+      const uhp = state.exportUHP(moveHistory.slice(0, viewPly).map(m => m.uhp));
+      downloadTextFile(`${CFG.downloadPrefix}-${Date.now()}.txt`, uhp + '\n');
+      showToast(t('downloadedUhp'), $('downloadUhpBtn'));
+    });
+    $('copyCodeBtn').addEventListener('click', () => {
+      copyText(currentActiveState().exportPositionCode(), t('copiedCode'), $('copyCodeBtn'));
+    });
+    $('importFile').addEventListener('change', async e => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      $('importInput').value = await f.text();
+    });
+    $('applyImportBtn').addEventListener('click', () => handleImport('play'));
+    $('importToStudyBtn').addEventListener('click', () => handleImport('study'));
+    $('importToSetupBtn').addEventListener('click', () => handleImport('setup'));
+
+    $('copyFallbackClose').addEventListener('click', () => { $('copyFallbackRow').hidden = true; });
+
+    // Setup bar
+    $('setupTurnBtn').addEventListener('click', () => {
+      setupState.turn = setupState.turn === 'w' ? 'b' : 'w';
+      renderAll();
+    });
+    $('setupRulesBtn').addEventListener('click', () => {
+      const nextExp = setupState.rules.pillbug ? 'base' : 'plm';
+      setupState = new E.HiveState({ expansion: nextExp, tournament: setupState.rules.tournament });
+      setupSelectedId = -1;
+      renderAll();
+    });
+    $('setupShareBtn').addEventListener('click', () => openQrPopup(buildShareUrl()));
+    $('setupClearBtn').addEventListener('click', () => {
+      setupState = new E.HiveState(setupState.rules);
+      setupSelectedId = -1;
+      renderAll();
+    });
+    $('setupResetBtn').addEventListener('click', () => {
+      setupState = E.HiveState.fromPositionCode('HIVE1|Base|T|w|4,4|-|wQ@0,0;bQ@1,0;wG1@1,-1;bS1@2,0;wS1@1,1;bG1@0,1;wA1@-1,0');
+      setupSelectedId = -1;
+      renderAll();
+    });
+    $('setupCancelBtn').addEventListener('click', () => {
+      mode = 'solo';
+      setupState = null;
+      renderAll();
+    });
+    $('setupStartBtn').addEventListener('click', () => {
+      const v = setupState.validateSetup();
+      if (!v.ok) {
+        $('setupStatus').textContent = t('setupErrDisconnected');
+        return;
+      }
+      const startSt = setupState.clone();
+      setupState = null;
+      startNewGame({ mode: 'solo', humanSide: startSt.turn, startState: startSt });
+    });
+
+    // Study bar
+    $('studySearch').addEventListener('input', () => renderStudyDialog());
+    $('studyFirstBtn').addEventListener('click', () => { stopStudyAutoPlay(); goStudyPly(0); });
+    $('studyPrevBtn').addEventListener('click', () => { stopStudyAutoPlay(); goStudyPly(viewPly - 1); });
+    $('studyNextBtn').addEventListener('click', () => { stopStudyAutoPlay(); goStudyPly(viewPly + 1); });
+    $('studyPlayBtn').addEventListener('click', () => {
+      if (studyPlayTimer) {
+        stopStudyAutoPlay();
+        return;
+      }
+      $('studyPlayBtn').setAttribute('aria-pressed', 'true');
+      studyPlayTimer = setInterval(() => {
+        if (viewPly >= moveHistory.length) { stopStudyAutoPlay(); return; }
+        goStudyPly(viewPly + 1);
+      }, 900);
+    });
+    $('studyEvalBtn').addEventListener('click', () => {
+      evalOn = !evalOn;
+      $('studyEvalBtn').setAttribute('aria-pressed', String(evalOn));
+      if (evalOn) runEval();
+      else { lastEval = null; renderAll(); }
+    });
+    $('studyGuessBtn').addEventListener('click', () => {
+      studyGuess = !studyGuess;
+      $('studyGuessBtn').setAttribute('aria-pressed', String(studyGuess));
+      renderAll();
+    });
+    $('studyTakeoverBtn').addEventListener('click', () => {
+      stopStudyAutoPlay();
+      returnToStudy = studyGame;
+      const snap = state.clone();
+      startNewGame({ mode: 'solo', humanSide: snap.turn, startState: snap });
+      returnToStudy = studyGame;
+      renderStatus();
+    });
+    $('studyShareBtn').addEventListener('click', () => copyText(buildShareUrl(), t('copiedUrl'), $('studyShareBtn')));
+    $('studyListBtn').addEventListener('click', () => openStudyDialog());
+    $('studyExitBtn').addEventListener('click', () => {
+      stopStudyAutoPlay();
+      returnToStudy = null;
+      startNewGame({ mode: 'solo', rules });
+    });
+
+    // P2P dialog
+    $('pvpRulesBtn').addEventListener('click', () => openPvpDialog());
+    const setPvpTab = tab => {
+      $('pvpTabCreate').setAttribute('aria-pressed', String(tab === 'create'));
+      $('pvpTabJoin').setAttribute('aria-pressed', String(tab === 'join'));
+      $('pvpTabLocal').setAttribute('aria-pressed', String(tab === 'local'));
+      $('pvpPaneCreate').hidden = tab !== 'create';
+      $('pvpPaneJoin').hidden = tab !== 'join';
+      $('pvpPaneLocal').hidden = tab !== 'local';
+    };
+    $('pvpTabCreate').addEventListener('click', () => setPvpTab('create'));
+    $('pvpTabJoin').addEventListener('click', () => setPvpTab('join'));
+    $('pvpTabLocal').addEventListener('click', () => setPvpTab('local'));
+
+    for (const [id, val] of [['pvpSideW', 'w'], ['pvpSideB', 'b'], ['pvpSideRand', 'rand']]) {
+      $(id).addEventListener('click', () => {
+        $('pvpSideW').setAttribute('aria-pressed', String(val === 'w'));
+        $('pvpSideB').setAttribute('aria-pressed', String(val === 'b'));
+        $('pvpSideRand').setAttribute('aria-pressed', String(val === 'rand'));
+      });
+    }
+    $('pvpUndoConsent').addEventListener('click', () => {
+      $('pvpUndoConsent').setAttribute('aria-pressed', 'true');
+      $('pvpUndoNone').setAttribute('aria-pressed', 'false');
+    });
+    $('pvpUndoNone').addEventListener('click', () => {
+      $('pvpUndoConsent').setAttribute('aria-pressed', 'false');
+      $('pvpUndoNone').setAttribute('aria-pressed', 'true');
+    });
+
+    $('pvpCreateBtn').addEventListener('click', () => {
+      const code = BoardPvP.generateRoomCode();
+      const side = $('pvpSideW').getAttribute('aria-pressed') === 'true' ? 'w'
+        : ($('pvpSideB').getAttribute('aria-pressed') === 'true' ? 'b' : 'rand');
+      const exp = $('pvpExpansion').value;
+      pvpRules = BoardPvP.normalizeRules({
+        undo: $('pvpUndoNone').getAttribute('aria-pressed') === 'true' ? 'none' : 'consent',
+        assist: $('pvpAssistSelect').value
+      });
+      $('pvpCreatedCode').textContent = code;
+      $('pvpCreatedBox').hidden = false;
+      renderQrInto($('pvpQrBox'), buildShareUrl({ room: code }));
+      openOnlineSession('host', code, side, exp);
+    });
+
+    $('pvpCopyInviteBtn').addEventListener('click', () => copyText(buildShareUrl({ room: pvpRoomCode }), t('copiedUrl'), $('pvpCopyInviteBtn')));
+    $('pvpActiveCopyBtn').addEventListener('click', () => copyText(buildShareUrl({ room: pvpRoomCode }), t('copiedUrl'), $('pvpActiveCopyBtn')));
+
+    $('pvpJoinBtn').addEventListener('click', () => {
+      const code = BoardPvP.sanitizeRoomCode($('pvpJoinInput').value);
+      if (code.length < 4) { $('pvpLobbyStatus').textContent = '4-digit code required'; return; }
+      $('pvpDialog').close();
+      openOnlineSession('guest', code, 'b', 'base');
+    });
+
+    $('pvpStartLocalBtn').addEventListener('click', () => {
+      leavePvpIfActive();
+      const exp = $('pvpLocalExpansion').value;
+      pvpRules = BoardPvP.normalizeRules({ undo: 'consent', assist: $('pvpLocalAssist').value });
+      $('pvpDialog').close();
+      startNewGame({ mode: 'local', rules: { expansion: exp, tournament: true } });
+    });
+
+    $('pvpProposeRulesBtn').addEventListener('click', () => {
+      const proposed = BoardPvP.normalizeRules({ undo: $('pvpMidUndo').value, assist: $('pvpMidAssist').value });
+      if (mode === 'local') {
+        pvpRules = proposed;
+        $('pvpDialog').close();
+        renderAll();
+      } else if (pvpSession) {
+        pvpSession.send({ type: 'propose-rules', rules: proposed });
+        $('pvpActiveStatus').textContent = '…';
+      }
+    });
+
+    $('pvpActiveDrawBtn').addEventListener('click', () => {
+      if (pvpSession) pvpSession.send({ type: 'draw-offer' });
+    });
+    $('pvpActiveRematchBtn').addEventListener('click', () => {
+      startNewGame({ mode, rules });
+      if (pvpSession && pvpRole === 'host') {
+        pvpSession.send({ type: 'init', hostSide: pvpMySide, pos: baseState.exportPositionCode(), uhpMoves: [], pvpRules });
+      }
+      $('pvpDialog').close();
+    });
+    $('pvpActiveResignBtn').addEventListener('click', () => {
+      if (pvpSession) pvpSession.send({ type: 'resign' });
+      state.outcome = { winner: pvpMySide === 'w' ? 'b' : 'w', reason: 'resign' };
+      $('pvpDialog').close();
+      renderAll();
+    });
+    $('pvpLeaveBtn').addEventListener('click', () => {
+      leavePvpIfActive();
+      $('pvpDialog').close();
+      startNewGame({ mode: 'solo', rules });
+    });
+
+    $('pvpAcceptBtn').addEventListener('click', () => {
+      $('pvpConsentBanner').hidden = true;
+      if (!pvpPendingProposal || !pvpSession) return;
+      const prop = pvpPendingProposal;
+      pvpPendingProposal = null;
+      if (prop.kind === 'rules') {
+        pvpRules = prop.rules;
+        pvpSession.send({ type: 'accept-rules', rules: prop.rules });
+        if ($('pvpDialog').open) $('pvpDialog').close();
+      } else if (prop.kind === 'draw') {
+        state.outcome = { winner: 'draw', reason: 'agreement' };
+        pvpSession.send({ type: 'draw-accept' });
+      } else if (prop.kind === 'undo') {
+        if (viewPly > 0) {
+          moveHistory = moveHistory.slice(0, viewPly - 1);
+          rebuildStateAt(moveHistory.length);
+        }
+        pvpSession.send({ type: 'undo-accept' });
+      }
+      renderAll();
+    });
+
+    $('pvpDeclineBtn').addEventListener('click', () => {
+      $('pvpConsentBanner').hidden = true;
+      pvpPendingProposal = null;
+    });
+  }
+
+  function openPvpDialog() {
+    const active = mode === 'online' || mode === 'local';
+    $('pvpLobbyPanel').hidden = active;
+    $('pvpActivePanel').hidden = !active;
+    if (active) {
+      $('pvpActiveInfo').textContent = mode === 'online' ? `#${pvpRoomCode}` : t('modeLocal');
+      $('pvpMidUndo').value = pvpRules.undo;
+      $('pvpMidAssist').value = pvpRules.assist;
+      $('pvpActiveStatus').textContent = '';
+    }
+    $('pvpDialog').showModal();
+  }
+
+  // Boot
+  window.addEventListener('DOMContentLoaded', () => {
+    if (typeof RELEASE !== 'undefined') {
+      const ver = $('version');
+      if (ver) ver.textContent = RELEASE;
+      const av = $('activeVersion');
+      if (av) av.textContent = RELEASE;
+    }
+    if (!loadLocalState()) rebuildStateAt(0);
+    applyUrlParams();
+    initLanguageMenu();
+    bindEvents();
+    renderAll();
+    maybeTriggerAI();
+  });
+})();
