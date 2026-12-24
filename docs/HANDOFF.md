@@ -24,7 +24,15 @@
 - 測試驗收：`node --test tools/verify.mjs`、`node tools/audit-engine.mjs`、`node tools/audit-mutation.mjs`、`node tools/audit-p2p.mjs`、`node tools/calibrate-levels.mjs`
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 尚未初始化 Git，未推送，未更新 `webApps`（靜候使用者試玩確認「發布」）。
+- **本機 Git**：已完成獨立儲存庫初始化與 `v001` 首次提交（分支 `main`，commit `36e7e82`，含 `site.js` GoatCounter `/hive/` 與 7/7 `verify.mjs` 通過）。
+- **GitHub 遠端與 Pages（暫時受限流阻擋）**：因同一時段工作區多個新 App 同時建庫，觸發 GitHub `createRepository` 速率限制（`You have created too many repositories, too quickly`），尚未建立 `peterkuo/hive` 與啟用 Pages，亦尚未寫入公開目錄 `webApps`。
+- **恢復發布指令（待數分鐘 GitHub 限流解除後執行）**：
+  ```powershell
+  cd C:\projects\webApp\hive
+  gh repo create peterkuo/hive --public --source=. --remote=origin --push --description "Offline two-player Hive hexagonal strategy game (Base + optional PLM expansion) with 6-level AI, UHP notation, study mode, endgame setup, and WebRTC P2P rooms." --homepage "https://peterkuo.github.io/hive/"
+  gh api -X POST repos/peterkuo/hive/pages -f build_type=legacy -f "source[branch]=main" -f "source[path]=/"
+  node C:\projects\webApp\webapp-kit\tools\publish-app.mjs hive --sync
+  ```
 
 ## 已測項目與結果、實機待測項目
 - 已通過全部 6 道品質驗收、L1–L6 分級校準、桌機 `1280×800` 與手機 `390×844` 真實 Edge CDP E2E（0 錯誤、0px 溢出、QR `<svg>` 188×188 實機渲染、落子／AI／評估／UHP 匯入／打譜／擺殘局／重整還原全過）。
