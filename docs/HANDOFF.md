@@ -1,39 +1,50 @@
 # Hive（昆蟲棋）專案交接
 
 ## 目標與使用情境
-- 全裝置靜態離線二人對戰棋類 Web App（`hive`，MIT），支援標準基礎 11 子與可選 PLM 擴充（14 子），介面與功能完整對齊 `xiangqi` 母版。
+- 全裝置靜態離線二人對戰棋類 Web App（`hive`，MIT），支援標準基礎 11 子與可選 PLM 擴充（14 子），介面與功能對齊 `xiangqi` 母版並完成 R2 規範升級。
 
 ## 使用者已確認的偏好、專案例外及原因
 - **已確認規則**：預設標準 11 子（`Base`）＋競技規則首手禁放蜂后，提供可選 PLM 擴充（蚊子、瓢蟲、球潮蟲）與開關全鏈路同步。
-- **已確認 AI**：純 JS 單一完整版，對標強豪／人類天花板並通過 L1–L6 單調分級校準。
+- **已確認 AI**：純 JS 單一完整版，對標強豪／人類天花板並通過 L1–L6 單調分級校準（`v002` 未改動引擎、AI 與校準）。
 - **已確認 2 項適配**：
   1. 公開資訊 P2P 不需 Commit-Reveal，改採雙端嚴格合法步驗證＋防重複／亂序／重放封包。
   2. 擺殘局適配無邊界六角網格與甲蟲堆疊，開打前驗證 One Hive 連通性。
 
 ## 檔案分工、資料保存、版本與快取機制
-- 核心程式：`engine.js`（規則／Tarjan 關節點／UHP 與 HIVE1 編解碼）、`ai.js`（PVS＋Zobrist TT＋LMR＋opponentLevel 評估）、`classics.js`（名局與詰題）、`app.js`（無邊界自動置中縮放 SVG 六角盤／打譜／擺殘局／分享／P2P）、`pvp.js`、`qr.js`、`locales.js`（18 語系）。
-- 本機保存：`localStorage` 鍵 `taione_hive_v1`、`taione_hive_lang`。
-- 目前版本：`v001`（尚未初始化 Git、未提交、未發布）。
+- 核心程式：`engine.js`（規則／Tarjan 關節點／UHP 與 HIVE1 編解碼）、`ai.js`（PVS＋Zobrist TT＋LMR＋opponentLevel 評估）、`classics.js`（名局與詰題）、`app.js`（無邊界 SVG 六角盤／打譜／擺殘局／R053 分享／錯誤逃生／P2P）、`pvp.js`、`qr.js`、`locales.js`（18 語系）。
+- 工具與 CI：`tools/verify.mjs`（8 項靜態規則）、`tools/smoke.mjs`（Playwright 桌機＋手機＋`--url` Pages 檢查）、`tools/offline.mjs`、`tools/history.mjs`、`tools/blocked-versions.json`、`.github/workflows/verify.yml`。
+- 本機保存：`localStorage` 鍵 `taione_hive_v1`（含 `schemaVersion: 1`，損毀 JSON 或不相容版本自動清除降級）、`taione_hive_lang`（皆包 `try/catch`）。
+- 目前版本：**`v002`**（已封存 `v001` 至 `history/v001.html`，來源 commit `20c864e`）。
 
 ## 單檔離線版產生與驗收、授權和素材來源
-- `node tools/offline.mjs` 已產生單檔 `offline.html`，通過 `tools/verify.mjs`（7/7 PASS，含 18 語系、零外部連結、完整 MIT 授權）。
+- `node tools/offline.mjs` 已產生 `v002` 單檔 `offline.html`，通過 `tools/verify.mjs`（8/8 PASS）與 `history.mjs` `fixedHTML()` 預檢。
 - 圖示由 `tools/icons.mjs` 程式自繪原始幾何向量（`icons/app-180.png`、`192.png`、`512.png`）。
 
+## `v002` 本輪升級重點（對齊 `webapp-kit` `d6540e5`）
+- **四層知識庫**：重組 `docs/KNOWLEDGE.md`（≤ 150 行，保留核心憲法、技術真相、關鍵決策與踩坑）。
+- **Bug 修復**：修正 `versions.js` 歷史檔名（`xiangqi-` → `hive-`）、`site.js` GoatCounter 提示路徑（`/xiangqi/` → `/hive/`）、補上 `taione_hive_lang` `try/catch` 與 `window.hiveCanApplyUpdate` 防對局中自動重整、補建 `tools/blocked-versions.json`。
+- **穩健性與無障礙**：`schemaVersion: 1` 驗證降級、全域 `error` / `unhandledrejection` 逃生出口（`#errorEscapeBar`，支援重載與重設設定）、Design Tokens（`--radius`、`--tap-min: 44px`）、WCAG AA 對比修復（`--muted: #5f584e`、堆疊徽章 `#8f6106`）、`prefers-reduced-motion`、`:focus-visible` 強化、OG meta、18 語系 `quickShare`/`copiedUrl`/`shareAppText`/`errGuard*`。
+- **R053 分享與微互動**：頂欄 `#quickShareBtn` 與結算 `#gameOverShareBtn` 優先呼叫 `navigator.share`，不支援時降級複製乾淨正式網址（不洩漏 `#pos=` 或 `?room=`）並顯示 1.8s 不擠動版面淡出 Toast；支援 `?` 開說明、`Esc` 關彈窗／取消選子、`Ctrl/⌘+S` 下載離線單檔。
+- **CI 與版本封存**：新增 `.github/workflows/verify.yml` 與 `tools/smoke.mjs`；封存 `v001` 至 `history/v001.html` 與 `history/index.json`。
+
 ## 本機預覽、測試、建置及發布指令
-- 區網預覽（執行中）：`http://192.168.1.25:4215`（`node tools/preview.mjs 4215 --lan 192.168.1.25`）
-- 測試驗收：`node --test tools/verify.mjs`、`node tools/audit-engine.mjs`、`node tools/audit-mutation.mjs`、`node tools/audit-p2p.mjs`、`node tools/calibrate-levels.mjs`
+- 預覽：`node tools/preview.mjs 4215`
+- 測試驗收：`node --test tools/verify.mjs`、`node tools/audit-engine.mjs`、`node tools/audit-mutation.mjs`、`node tools/audit-p2p.mjs`
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- **本機 Git**：已完成獨立儲存庫初始化與 `v001` 首次提交（分支 `main`，commit `36e7e82`，含 `site.js` GoatCounter `/hive/` 與 7/7 `verify.mjs` 通過）。
-- **GitHub 遠端與 Pages（暫時受限流阻擋）**：因同一時段工作區多個新 App 同時建庫，觸發 GitHub `createRepository` 速率限制（`You have created too many repositories, too quickly`），尚未建立 `peterkuo/hive` 與啟用 Pages，亦尚未寫入公開目錄 `webApps`。
-- **恢復發布指令（待數分鐘 GitHub 限流解除後執行）**：
+- **本機 Git**：獨立儲存庫 `main` 分支已完成 `v002` 提交（`origin` 尚未建立，狀態 `remote_pending`，前次因並行建庫觸發 GitHub `createRepository` 限流）。
+- **恢復發布指令（待限流解除後執行）**：
   ```powershell
   cd C:\projects\webApp\hive
   gh repo create peterkuo/hive --public --source=. --remote=origin --push --description "Offline two-player Hive hexagonal strategy game (Base + optional PLM expansion) with 6-level AI, UHP notation, study mode, endgame setup, and WebRTC P2P rooms." --homepage "https://peterkuo.github.io/hive/"
   gh api -X POST repos/peterkuo/hive/pages -f build_type=legacy -f "source[branch]=main" -f "source[path]=/"
-  node C:\projects\webApp\webapp-kit\tools\publish-app.mjs hive --sync
   ```
+- **公開目錄 `webApps`**：依協調安排，本對話未修改 `webApps`（由協調者統一批次同步）。
 
 ## 已測項目與結果、實機待測項目
-- 已通過全部 6 道品質驗收、L1–L6 分級校準、桌機 `1280×800` 與手機 `390×844` 真實 Edge CDP E2E（0 錯誤、0px 溢出、QR `<svg>` 188×188 實機渲染、落子／AI／評估／UHP 匯入／打譜／擺殘局／重整還原全過）。
-- 待使用者於區網實機試玩確認手感與規則後，再決定是否進行 `git` / `gh` 發布。
+- `node --test tools/verify.mjs`：**8/8 PASS**。
+- `node tools/audit-engine.mjs`：**300 局 / 8,350 ply 0 差異、對稱性與戰術回歸全過**。
+- `node tools/audit-mutation.mjs`：**12/12 KILLED (100%)**。
+- `node tools/audit-p2p.mjs`：**100% PASS**。
+- **真實 Edge Headless CDP E2E**：桌機 `1280×800` 與手機 `390×844` 0 `console.error`/`pageerror`/失敗請求、0px 溢出、全主按鍵 ≥ 44×44px 且手機 `#playBar` 完整位於首屏內（bottom 766/844）、R053 `navigator.share` 與降級複製乾淨網址＋1.8s Toast、`?`/`Esc` 快捷鍵、落子→AI 回應→重整還原、損毀 JSON 與錯誤 `schemaVersion` 自動降級、`file://` 離線單檔 `v002` 與封存 `history/v001.html` 全數 PASS。
+- 實機待測：建立 GitHub Pages 遠端後，於手機／平板驗證 `navigator.share` 原生面板、PWA 加入主畫面更新與跨網 P2P 連線。

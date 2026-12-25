@@ -10,6 +10,8 @@
   const Classics = HiveClassics;
   const CFG = typeof HiveConfig !== 'undefined' ? HiveConfig : { id: 'hive', publicUrl: 'https://peterkuo.github.io/hive/', downloadPrefix: 'hive', defaultLevel: 3 };
   const STORAGE_KEY = 'taione_hive_v1';
+  const LANG_KEY = 'taione_hive_lang';
+  const SCHEMA_VERSION = 1;
 
   const HEX_R = 30;
   const SQRT3 = Math.sqrt(3);
@@ -95,6 +97,7 @@
     const toast = $('appToast');
     if (!toast) return;
     toast.textContent = msg;
+    toast.classList.remove('is-visible');
     try {
       if (toast.matches(':popover-open')) toast.hidePopover();
       toast.showPopover();
@@ -115,10 +118,15 @@
     }
     toast.style.left = Math.round(left) + 'px';
     toast.style.top = Math.round(top) + 'px';
+    requestAnimationFrame(() => toast.classList.add('is-visible'));
+    clearTimeout(toast._fadeTimer);
     clearTimeout(toast._timer);
+    toast._fadeTimer = setTimeout(() => {
+      toast.classList.remove('is-visible');
+    }, 1600);
     toast._timer = setTimeout(() => {
       try { toast.hidePopover(); } catch { toast.hidden = true; }
-    }, 2200);
+    }, 1820);
   }
 
   async function copyText(text, okMsg, anchorEl) {
@@ -138,8 +146,41 @@
       inp.focus();
       inp.select();
     }
-    showToast(okMsg || t('copiedUrl'), anchorEl);
+    showToast(t('copyFallbackShown') || okMsg || t('copiedUrl'), anchorEl);
     return false;
+  }
+
+  function getCleanShareUrl() {
+    if (window.location.origin && /^https?:\/\//.test(window.location.origin)) {
+      return window.location.origin + window.location.pathname;
+    }
+    return CFG.publicUrl;
+  }
+
+  async function shareCurrentApp(anchorEl) {
+    const shareUrl = getCleanShareUrl();
+    const shareData = {
+      title: t('appTitle'),
+      text: t('shareAppText'),
+      url: shareUrl
+    };
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    await copyText(shareUrl, t('copiedUrl'), anchorEl);
+  }
+
+  function showErrorEscape() {
+    const bar = $('errorEscapeBar');
+    if (!bar) return;
+    const textEl = $('errorEscapeText');
+    if (textEl) textEl.textContent = t('errGuardMsg');
+    bar.hidden = false;
   }
 
   // Subtle Web Audio wood/tile click sound (never silent keep-alive)
@@ -459,9 +500,9 @@
       );
       g.appendChild(glyph);
 
-      // Stack count badge (e.g. ×2)
+      // Stack count badge (e.g. ×2) — WCAG AA contrast (#fff on #8f6106 = 5.41:1)
       if (h > 1) {
-        g.appendChild(svgEl('circle', { cx: 14, cy: -13, r: 8.5, fill: '#d49b2a', stroke: '#fff', 'stroke-width': '1.2' }));
+        g.appendChild(svgEl('circle', { cx: 14, cy: -13, r: 8.5, fill: '#8f6106', stroke: '#fff', 'stroke-width': '1.2' }));
         const txt = svgEl('text', {
           x: 14, y: -9.5, 'text-anchor': 'middle', 'font-size': '10', 'font-weight': '700', fill: '#fff'
         });
@@ -653,9 +694,11 @@
     const metaEl = $('statusMeta');
     const resumeBtn = $('resumeAiBtn');
     const backStudyBtn = $('backToStudyBtn');
+    const gameOverShareBtn = $('gameOverShareBtn');
 
     resumeBtn.hidden = !(mode === 'solo' && !state.outcome && state.turn !== humanSide && !aiThinking);
     backStudyBtn.hidden = !returnToStudy;
+    if (gameOverShareBtn) gameOverShareBtn.hidden = !(mode !== 'setup' && Boolean(state.outcome));
 
     if (mode === 'setup') {
       statusEl.textContent = t('modeSetup') + ' · ' + (st.turn === 'w' ? t('whiteFirst') : t('blackFirst'));
@@ -1298,6 +1341,7 @@
     if (mode === 'online' || mode === 'spectate' || mode === 'study' || mode === 'setup') return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        schemaVersion: SCHEMA_VERSION,
         lang,
         level,
         humanSide,
@@ -1317,29 +1361,37 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return false;
       const d = JSON.parse(raw);
-      if (d.level >= 1 && d.level <= 6) level = d.level;
+      if (!d || typeof d !== 'object' || (d.schemaVersion !== undefined && d.schemaVersion !== SCHEMA_VERSION)) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch {}
+        return false;
+      }
+      if (Number.isInteger(d.level) && d.level >= 1 && d.level <= 6) level = d.level;
       if (d.humanSide === 'w' || d.humanSide === 'b') humanSide = d.humanSide;
       if (typeof d.soundOn === 'boolean') soundOn = d.soundOn;
-      if (d.evalProfile) evalProfile = d.evalProfile;
+      if (d.evalProfile === 'fast' || d.evalProfile === 'deep' || d.evalProfile === 'ultra') evalProfile = d.evalProfile;
       if (d.mode === 'local' || d.mode === 'solo') mode = d.mode;
-      if (d.basePos) {
+      if (typeof d.basePos === 'string') {
         const st = E.HiveState.fromPositionCode(d.basePos);
         if (st) {
           baseState = st;
           rules = { ...st.rules };
           moveHistory = [];
           const tmp = baseState.clone();
-          for (const u of (d.uhpMoves || [])) {
+          const savedMoves = Array.isArray(d.uhpMoves) ? d.uhpMoves : [];
+          for (const u of savedMoves) {
+            if (typeof u !== 'string') break;
             const mv = tmp.parseMoveUHP(u);
             if (!mv) break;
             tmp.makeMove(mv, true);
             moveHistory.push({ move: mv, uhp: u });
           }
-          rebuildStateAt(typeof d.viewPly === 'number' ? d.viewPly : moveHistory.length);
+          rebuildStateAt(typeof d.viewPly === 'number' && Number.isFinite(d.viewPly) ? d.viewPly : moveHistory.length);
           return true;
         }
       }
-    } catch {}
+    } catch {
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+    }
     return false;
   }
 
@@ -1386,6 +1438,20 @@
       el.innerHTML = t(el.dataset.html);
     }
 
+    const qsb = $('quickShareBtn');
+    if (qsb) { qsb.setAttribute('aria-label', t('quickShare')); qsb.title = t('quickShare'); }
+    const helpBtn = $('help');
+    if (helpBtn) { helpBtn.setAttribute('aria-label', t('help')); helpBtn.title = t('help') + ' (?)'; }
+    const centerBtn = $('centerViewBtn');
+    if (centerBtn) centerBtn.title = t('centerView');
+    const cfc = $('copyFallbackClose');
+    if (cfc) cfc.setAttribute('aria-label', t('close'));
+    const eec = $('errorEscapeCloseBtn');
+    if (eec) eec.setAttribute('aria-label', t('close'));
+    for (const btn of document.querySelectorAll('dialog .icon-close')) {
+      btn.setAttribute('aria-label', t('close'));
+    }
+
     // Populate level selector
     const lvSel = $('levelSelect');
     lvSel.textContent = '';
@@ -1403,7 +1469,8 @@
   function initLanguageMenu() {
     const sel = $('language');
     const qsLang = new URLSearchParams(window.location.search).get('lang');
-    const savedPref = localStorage.getItem('taione_hive_lang') || 'auto';
+    let savedPref = 'auto';
+    try { savedPref = localStorage.getItem(LANG_KEY) || 'auto'; } catch {}
     const resolved = qsLang && messages[qsLang]
       ? qsLang
       : (savedPref !== 'auto' && messages[savedPref]
@@ -1424,7 +1491,7 @@
     sel.value = qsLang ? resolved : savedPref;
     sel.addEventListener('change', () => {
       const val = sel.value;
-      try { localStorage.setItem('taione_hive_lang', val); } catch {}
+      try { localStorage.setItem(LANG_KEY, val); } catch {}
       const next = val === 'auto' ? detectLanguage(navigator.languages || [navigator.language], 'en') : val;
       applyLanguage(next);
       autoOpt.textContent = t('auto');
@@ -1491,8 +1558,54 @@
     });
 
     $('quickShareBtn').addEventListener('click', () => {
-      $('exportRoomBox').hidden = !(mode === 'online' || mode === 'spectate');
-      $('notationDialog').showModal();
+      shareCurrentApp($('quickShareBtn'));
+    });
+
+    const gameOverShareBtn = $('gameOverShareBtn');
+    if (gameOverShareBtn) {
+      gameOverShareBtn.addEventListener('click', () => shareCurrentApp(gameOverShareBtn));
+    }
+
+    // Unified keyboard shortcuts: '?' opens Help, 'Esc' clears fallback/selection
+    document.addEventListener('keydown', e => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || Boolean(e.target && e.target.isContentEditable);
+      const anyDialogOpen = Boolean(document.querySelector('dialog[open]'));
+      if (e.key === '?' && !typing && !anyDialogOpen) {
+        const hd = $('helpDialog');
+        if (hd) {
+          e.preventDefault();
+          hd.showModal();
+        }
+      } else if (e.key === 'Escape' && !anyDialogOpen) {
+        const cfr = $('copyFallbackRow');
+        if (cfr && !cfr.hidden) {
+          cfr.hidden = true;
+          return;
+        }
+        if (selectedHandId !== -1 || selectedBoardCell !== -1 || setupSelectedId !== -1) {
+          selectedHandId = -1;
+          selectedBoardCell = -1;
+          setupSelectedId = -1;
+          renderAll();
+        }
+      }
+    });
+
+    // Global error escape hatch controls
+    const reloadBtn = $('errorEscapeReloadBtn');
+    if (reloadBtn) reloadBtn.addEventListener('click', () => { window.history.go(0); });
+    const resetBtn = $('errorEscapeResetBtn');
+    if (resetBtn) resetBtn.addEventListener('click', () => {
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      try { localStorage.removeItem(LANG_KEY); } catch {}
+      window.history.go(0);
+    });
+    const errCloseBtn = $('errorEscapeCloseBtn');
+    if (errCloseBtn) errCloseBtn.addEventListener('click', () => {
+      const bar = $('errorEscapeBar');
+      if (bar) bar.hidden = true;
     });
 
     // Play action bar
@@ -1846,6 +1959,18 @@
     }
     $('pvpDialog').showModal();
   }
+
+  // Global error escape hatch (non-intrusive unless an uncaught runtime error occurs)
+  window.addEventListener('error', () => {
+    showErrorEscape();
+  });
+  window.addEventListener('unhandledrejection', event => {
+    if (event && event.reason && event.reason.name === 'AbortError') return;
+    showErrorEscape();
+  });
+
+  // Guard installed-app auto-reload while a game is in progress
+  window.hiveCanApplyUpdate = () => moveHistory.length === 0 || Boolean(state.outcome);
 
   // Boot
   window.addEventListener('DOMContentLoaded', () => {

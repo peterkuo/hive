@@ -6,6 +6,9 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f4f1e8">
   <meta name="description" content="Hive — a calm, minimal offline two-player hexagonal strategy game (Base + optional PLM expansion) with 6-level AI, UHP notation, study mode, endgame setup, and P2P online rooms.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hive — Offline Hexagonal Strategy Game">
+  <meta property="og:description" content="Hive — a calm, minimal offline two-player hexagonal strategy game (Base + optional PLM expansion) with 6-level AI, UHP notation, study mode, endgame setup, and P2P online rooms.">
   <title>Hive</title>
   <meta name="robots" content="noindex">
   <style>
@@ -16,12 +19,14 @@
   --btn: #e7e2d5;
   --btn-active: #dcd5c4;
   --ink: #2c2a26;
-  --muted: #6c655a;
+  --muted: #5f584e;
   --line: #d6cfc0;
   --accent: #38574a;
   --accent-ink: #ffffff;
   --danger: #b52b27;
   --gold: #d49b2a;
+  --radius: 12px;
+  --tap-min: 44px;
   --top-gap: 18px;
   background: var(--bg);
   color: var(--ink);
@@ -114,18 +119,20 @@ button, select, input, textarea {
 button, select {
   border: 1px solid var(--line);
   background: var(--btn);
-  border-radius: 9px;
-  min-height: 36px;
-  padding: 4px 10px;
+  border-radius: calc(var(--radius) - 3px);
+  min-height: var(--tap-min);
+  padding: 6px 12px;
   cursor: pointer;
   min-width: 0;
   white-space: nowrap;
-  transition: background-color 0.12s ease, border-color 0.12s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
 }
 
 button:hover, select:hover { background: var(--btn-active); }
+button:active:not(:disabled) { transform: scale(0.98); }
 button:disabled { opacity: 0.45; cursor: not-allowed; }
-button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible,
+a:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -136,11 +143,13 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 }
 
 #quickShareBtn, #help {
-  min-width: 36px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   padding: 4px 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  font-weight: 700;
 }
 
 .primary-btn {
@@ -159,9 +168,9 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .danger-btn:hover { background: #f2d3d1; }
 
 .mini-pill, .pill-btn, .small-btn {
-  min-height: 32px;
-  font-size: 0.84rem;
-  padding: 3px 10px;
+  min-height: var(--tap-min);
+  font-size: 0.85rem;
+  padding: 4px 12px;
 }
 
 .pvp-badge {
@@ -221,13 +230,13 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .hand-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  min-height: 34px;
-  padding: 3px 8px;
+  gap: 5px;
+  min-height: var(--tap-min);
+  padding: 4px 10px;
   border-radius: 999px;
   border: 1.5px solid var(--line);
   background: var(--bg);
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 600;
   flex-shrink: 0;
 }
@@ -257,12 +266,15 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
   aspect-ratio: 4 / 3;
   min-height: 320px;
   max-height: 68vh;
-  background: #efeae0;
+  background-color: #efeae0;
+  background-image: radial-gradient(rgba(56, 87, 74, 0.11) 1px, transparent 1px);
+  background-size: 20px 20px;
   border: 1.5px solid var(--line);
-  border-radius: 14px;
+  border-radius: calc(var(--radius) + 2px);
   overflow: hidden;
   touch-action: none;
   user-select: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
 #boardSvg {
@@ -287,12 +299,13 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 
 .overlay-pill {
   pointer-events: auto;
-  min-height: 30px;
-  padding: 2px 10px;
-  font-size: 0.78rem;
-  background: rgba(251, 249, 243, 0.92);
+  min-height: var(--tap-min);
+  padding: 4px 12px;
+  font-size: 0.82rem;
+  background: rgba(251, 249, 243, 0.94);
   border: 1px solid var(--line);
   border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(44, 42, 38, 0.08);
 }
 
 .rule-tag {
@@ -437,7 +450,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-height: 40px;
+  min-height: var(--tap-min);
   font-size: 0.88rem;
   font-weight: 600;
 }
@@ -449,7 +462,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 }
 
 .eval-mini-sel {
-  min-height: 40px;
+  min-height: var(--tap-min);
   font-size: 0.84rem;
 }
 
@@ -567,10 +580,10 @@ dialog::backdrop { background: rgba(28, 26, 22, 0.42); }
 .dialog-head h2 { margin: 0; font-size: 1.1rem; }
 
 .icon-close {
-  min-width: 34px;
-  min-height: 34px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   padding: 0;
-  font-size: 1.25rem;
+  font-size: 1.35rem;
   line-height: 1;
 }
 
@@ -760,21 +773,79 @@ dialog::backdrop { background: rgba(28, 26, 22, 0.42); }
 }
 .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .inline-status { font-size: 0.82rem; color: var(--accent); margin: 4px 0 0; min-height: 1.1em; }
+#offline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap-min);
+  padding: 8px 14px;
+  margin: 8px 0 4px;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--bg);
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+#offline:hover { background: var(--btn-active); }
+#offline small {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 0.78rem;
+}
+
 .other-apps a { color: var(--accent); font-weight: 600; }
 
-/* Top-layer popover toast */
+/* Top-layer popover toast (non-shifting, ~1.8s fade) */
 .app-toast {
   margin: 0;
-  padding: 7px 14px;
+  padding: 8px 16px;
   border: 1px solid #2c463b;
   border-radius: 999px;
   background: var(--accent);
   color: var(--accent-ink);
-  font-size: 0.84rem;
+  font-size: 0.86rem;
   font-weight: 600;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
   position: fixed;
   inset: auto;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.app-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Global error escape hatch */
+.error-escape {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  max-width: 640px;
+  margin: 0 auto;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: #fff6f5;
+  border: 1.5px solid #d99b98;
+  color: var(--ink);
+  font-size: 0.86rem;
+  box-shadow: 0 12px 32px rgba(44, 42, 38, 0.2);
+}
+.error-escape-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 /* Mobile portrait layout (390x844, 0px horizontal overflow) */
@@ -783,14 +854,34 @@ dialog::backdrop { background: rgba(28, 26, 22, 0.42); }
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
-  .board-wrap {
-    aspect-ratio: 1 / 0.94;
-    min-height: 290px;
-    max-height: 52dvh;
+  .topbar {
+    gap: 6px;
   }
-  #language { min-width: 7.4rem; }
+  .top-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .top-controls #levelSelect,
+  .top-controls #language {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .board-wrap {
+    aspect-ratio: 1 / 0.88;
+    min-height: 270px;
+    max-height: 46dvh;
+  }
   .import-grid { grid-template-columns: minmax(0, 1fr); }
   .move-log { max-height: 140px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
@@ -808,8 +899,9 @@ dialog::backdrop { background: rgba(28, 26, 22, 0.42); }
         <button id="pvpRulesBtn" type="button" class="mini-pill" hidden data-text="pvpRulesBtn">Rules</button>
         <select id="language" aria-label="Language"></select>
         <button id="quickShareBtn" type="button" aria-label="Share" title="Share">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14 5l7 7-7 7"/><path d="M21 12H10a7 7 0 0 0-7 7v1"/>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/>
+            <path d="M8.3 10.7l7.4-4.4M8.3 13.3l7.4 4.4"/>
           </svg>
         </button>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
@@ -849,6 +941,7 @@ dialog::backdrop { background: rgba(28, 26, 22, 0.42); }
         <div class="status-bar" role="status" aria-live="polite">
           <span id="statusText"></span>
           <div class="status-right">
+            <button id="gameOverShareBtn" type="button" class="mini-pill" hidden data-text="quickShare">Share</button>
             <button id="resumeAiBtn" type="button" class="mini-pill" hidden data-text="resumeAiFromHere">▶ Let AI move</button>
             <button id="backToStudyBtn" type="button" class="mini-pill" hidden data-text="backToStudy">↩ Back to study</button>
             <span id="statusMeta" dir="ltr"></span>
@@ -1308,9 +1401,17 @@ SOFTWARE.</pre></details>
   </dialog>
 
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="errorEscapeBar" class="error-escape" role="alert" hidden>
+    <span id="errorEscapeText" data-text="errGuardMsg">Something unexpected happened. You can reload or reset saved settings.</span>
+    <div class="error-escape-actions">
+      <button id="errorEscapeReloadBtn" type="button" class="small-btn primary-btn" data-text="errGuardReload">Reload</button>
+      <button id="errorEscapeResetBtn" type="button" class="small-btn danger-btn" data-text="errGuardReset">Reset settings</button>
+      <button id="errorEscapeCloseBtn" type="button" class="icon-close" aria-label="Close">×</button>
+    </div>
+  </div>
 <script>
-const RELEASE = 'v001';
-</script>
+const RELEASE = 'v002';</script>
 <script>
 'use strict';
 
@@ -1674,7 +1775,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "White only",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "Play Hive — an offline hexagonal strategy game with 6-level AI.",
+    "errGuardMsg": "Something unexpected happened. You can reload or reset saved settings.",
+    "errGuardReload": "Reload",
+    "errGuardReset": "Reset settings"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -2035,7 +2140,11 @@ const messages = {
     "studyCatPlm": "PLM 擴充",
     "studyCatEndgame": "殘局定型",
     "pvpAssistWhite": "僅白方",
-    "pvpStartCode": "貼上盤面碼殘局"
+    "pvpStartCode": "貼上盤面碼殘局",
+    "shareAppText": "來下昆蟲棋（Hive）— 離線六角策略棋，含 6 段 AI 與 PLM 擴充。",
+    "errGuardMsg": "發生未預期錯誤，您可以重新載入或重設已儲存設定。",
+    "errGuardReload": "重新載入",
+    "errGuardReset": "重設設定"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -2396,7 +2505,11 @@ const messages = {
     "studyCatPlm": "PLM 扩展",
     "studyCatEndgame": "残局定型",
     "pvpAssistWhite": "仅白方",
-    "pvpStartCode": "粘贴盘面码残局"
+    "pvpStartCode": "粘贴盘面码残局",
+    "shareAppText": "来下昆虫棋（Hive）— 离线六角策略棋，含 6 段 AI 与 PLM 扩展。",
+    "errGuardMsg": "发生未预期错误，您可以重新加载或重设已保存设置。",
+    "errGuardReload": "重新加载",
+    "errGuardReset": "重设设置"
   },
   "ja": {
     "name": "日本語",
@@ -2467,7 +2580,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "リンクをコピーしました。",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -2654,7 +2767,7 @@ const messages = {
     "newGameShort": "新規対局",
     "modesMenu": "モード",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "共有",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -2757,7 +2870,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "白のみ",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "ハイヴ（Hive）— 6段階AI搭載のオフライン六角形ボードゲーム。",
+    "errGuardMsg": "予期しないエラーが発生しました。再読み込みまたは設定のリセットができます。",
+    "errGuardReload": "再読み込み",
+    "errGuardReset": "設定をリセット"
   },
   "ko": {
     "name": "한국어",
@@ -2828,7 +2945,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "링크가 복사되었습니다.",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -3015,7 +3132,7 @@ const messages = {
     "newGameShort": "새 게임",
     "modesMenu": "모드",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "공유",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -3118,7 +3235,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "백만",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "하이브(Hive) — 6단계 AI를 갖춘 오프라인 육각 전략 게임.",
+    "errGuardMsg": "예기치 않은 오류가 발생했습니다. 새로고침하거나 저장된 설정을 초기화할 수 있습니다.",
+    "errGuardReload": "새로고침",
+    "errGuardReset": "설정 초기화"
   },
   "es": {
     "name": "Español",
@@ -3189,7 +3310,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "Enlace copiado.",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -3376,7 +3497,7 @@ const messages = {
     "newGameShort": "Nueva",
     "modesMenu": "Modos",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "Compartir",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -3479,7 +3600,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "Solo blancas",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "Juega a Hive — juego de estrategia hexagonal sin conexión con IA de 6 niveles.",
+    "errGuardMsg": "Ocurrió un error inesperado. Puedes recargar o restablecer los ajustes guardados.",
+    "errGuardReload": "Recargar",
+    "errGuardReset": "Restablecer ajustes"
   },
   "pt": {
     "name": "Português",
@@ -3550,7 +3675,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "Link copiado.",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -3737,7 +3862,7 @@ const messages = {
     "newGameShort": "Novo jogo",
     "modesMenu": "Modos",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "Compartilhar",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -3840,7 +3965,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "Só brancas",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "Jogue Hive — jogo de estratégia hexagonal offline com IA de 6 níveis.",
+    "errGuardMsg": "Ocorreu um erro inesperado. Você pode recarregar ou redefinir as configurações salvas.",
+    "errGuardReload": "Recarregar",
+    "errGuardReset": "Redefinir"
   },
   "fr": {
     "name": "Français",
@@ -3911,7 +4040,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "Lien copié.",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -4098,7 +4227,7 @@ const messages = {
     "newGameShort": "Nouveau",
     "modesMenu": "Modes",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "Partager",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -4201,7 +4330,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "Blancs seuls",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "Jouez à Hive — jeu de stratégie hexagonal hors ligne avec IA à 6 niveaux.",
+    "errGuardMsg": "Une erreur inattendue s’est produite. Rechargez ou réinitialisez les réglages.",
+    "errGuardReload": "Recharger",
+    "errGuardReset": "Réinitialiser"
   },
   "de": {
     "name": "Deutsch",
@@ -4272,7 +4405,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "Link kopiert.",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -4459,7 +4592,7 @@ const messages = {
     "newGameShort": "Neu",
     "modesMenu": "Modi",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "Teilen",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -4562,7 +4695,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "Nur Weiß",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "Hive spielen — ein Offline-Hexagon-Strategiespiel mit 6-stufiger KI.",
+    "errGuardMsg": "Ein unerwarteter Fehler ist aufgetreten. Seite neu laden oder Einstellungen zurücksetzen.",
+    "errGuardReload": "Neu laden",
+    "errGuardReset": "Zurücksetzen"
   },
   "it": {
     "name": "Italiano",
@@ -4633,7 +4770,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "Link copiato.",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -4820,7 +4957,7 @@ const messages = {
     "newGameShort": "Nuova",
     "modesMenu": "Modi",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "Condividi",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -4923,7 +5060,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "Solo bianco",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "Gioca a Hive — gioco di strategia esagonale offline con IA a 6 livelli.",
+    "errGuardMsg": "Si è verificato un errore imprevisto. Ricarica o ripristina le impostazioni salvate.",
+    "errGuardReload": "Ricarica",
+    "errGuardReset": "Ripristina"
   },
   "ru": {
     "name": "Русский",
@@ -4994,7 +5135,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "Ссылка скопирована.",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -5181,7 +5322,7 @@ const messages = {
     "newGameShort": "Новая",
     "modesMenu": "Режимы",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "Поделиться",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -5284,7 +5425,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "Только белые",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "Сыграйте в Hive — офлайн-стратегию на гексах с ИИ 6 уровней.",
+    "errGuardMsg": "Произошла непредвиденная ошибка. Можно перезагрузить страницу или сбросить настройки.",
+    "errGuardReload": "Перезагрузить",
+    "errGuardReset": "Сбросить"
   },
   "tr": {
     "name": "Türkçe",
@@ -5355,7 +5500,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "Bağlantı kopyalandı.",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -5542,7 +5687,7 @@ const messages = {
     "newGameShort": "Yeni oyun",
     "modesMenu": "Modlar",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "Paylaş",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -5645,7 +5790,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "Sadece Beyaz",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "Hive oyna — 6 seviyeli yapay zekâlı çevrimdışı altıgen strateji oyunu.",
+    "errGuardMsg": "Beklenmeyen bir hata oluştu. Yenileyebilir veya kayıtlı ayarları sıfırlayabilirsiniz.",
+    "errGuardReload": "Yenile",
+    "errGuardReset": "Ayarları sıfırla"
   },
   "ar": {
     "name": "العربية",
@@ -5716,7 +5865,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "تم نسخ الرابط.",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -5903,7 +6052,7 @@ const messages = {
     "newGameShort": "لعبة جديدة",
     "modesMenu": "الأوضاع",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "مشاركة",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -6006,7 +6155,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "الأبيض فقط",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "العب Hive — لعبة استراتيجية سداسية دون إنترنت مع ذكاء اصطناعي من 6 مستويات.",
+    "errGuardMsg": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة ضبط الإعدادات المحفوظة.",
+    "errGuardReload": "إعادة التحميل",
+    "errGuardReset": "إعادة الضبط"
   },
   "hi": {
     "name": "हिन्दी",
@@ -6077,7 +6230,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "लिंक कॉपी हो गया।",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -6264,7 +6417,7 @@ const messages = {
     "newGameShort": "नया खेल",
     "modesMenu": "मोड",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "शेयर करें",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -6367,7 +6520,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "केवल सफ़ेद",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "Hive खेलें — 6-स्तरीय AI वाला ऑफ़लाइन षट्कोणीय रणनीति खेल।",
+    "errGuardMsg": "कुछ अप्रत्याशित त्रुटि हुई। आप पुनः लोड कर सकते हैं या सहेजी गई सेटिंग रीसेट कर सकते हैं।",
+    "errGuardReload": "पुनः लोड करें",
+    "errGuardReset": "सेटिंग रीसेट करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -6438,7 +6595,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "লিঙ্ক কপি হয়েছে।",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -6625,7 +6782,7 @@ const messages = {
     "newGameShort": "নতুন খেলা",
     "modesMenu": "মোড",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "শেয়ার করুন",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -6728,7 +6885,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "শুধু সাদা",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "Hive খেলুন — ৬-স্তরের AI সহ অফলাইন ষড়ভুজ কৌশলগত খেলা।",
+    "errGuardMsg": "অপ্রত্যাশিত ত্রুটি হয়েছে। পুনরায় লোড করুন বা সংরক্ষিত সেটিংস রিসেট করুন।",
+    "errGuardReload": "পুনরায় লোড",
+    "errGuardReset": "সেটিংস রিসেট"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -6799,7 +6960,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "Tautan disalin.",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -6986,7 +7147,7 @@ const messages = {
     "newGameShort": "Baru",
     "modesMenu": "Mode",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "Bagikan",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -7089,7 +7250,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "Putih saja",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "Main Hive — gim strategi heksagonal luring dengan AI 6 level.",
+    "errGuardMsg": "Terjadi kesalahan tak terduga. Muat ulang atau atur ulang setelan tersimpan.",
+    "errGuardReload": "Muat ulang",
+    "errGuardReset": "Atur ulang"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -7160,7 +7325,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "Đã sao chép liên kết.",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -7347,7 +7512,7 @@ const messages = {
     "newGameShort": "Ván mới",
     "modesMenu": "Chế độ",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "Chia sẻ",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -7450,7 +7615,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "Chỉ Trắng",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "Chơi Hive — cờ chiến thuật lục giác ngoại tuyến với AI 6 cấp độ.",
+    "errGuardMsg": "Đã xảy ra lỗi không mong muốn. Bạn có thể tải lại hoặc đặt lại cài đặt đã lưu.",
+    "errGuardReload": "Tải lại",
+    "errGuardReset": "Đặt lại"
   },
   "th": {
     "name": "ไทย",
@@ -7521,7 +7690,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "คัดลอกลิงก์แล้ว",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -7708,7 +7877,7 @@ const messages = {
     "newGameShort": "เกมใหม่",
     "modesMenu": "โหมด",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "แชร์",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -7811,7 +7980,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "เฉพาะขาว",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "เล่น Hive — เกมกลยุทธ์หกเหลี่ยมออฟไลน์พร้อม AI 6 ระดับ",
+    "errGuardMsg": "เกิดข้อผิดพลาดที่ไม่คาดคิด คุณสามารถโหลดใหม่หรือรีเซ็ตการตั้งค่าที่บันทึกไว้ได้",
+    "errGuardReload": "โหลดใหม่",
+    "errGuardReset": "รีเซ็ตการตั้งค่า"
   }
 };
 
@@ -11497,6 +11670,8 @@ if (typeof module !== 'undefined' && module.exports) {
   const Classics = HiveClassics;
   const CFG = typeof HiveConfig !== 'undefined' ? HiveConfig : { id: 'hive', publicUrl: 'https://peterkuo.github.io/hive/', downloadPrefix: 'hive', defaultLevel: 3 };
   const STORAGE_KEY = 'taione_hive_v1';
+  const LANG_KEY = 'taione_hive_lang';
+  const SCHEMA_VERSION = 1;
 
   const HEX_R = 30;
   const SQRT3 = Math.sqrt(3);
@@ -11582,6 +11757,7 @@ if (typeof module !== 'undefined' && module.exports) {
     const toast = $('appToast');
     if (!toast) return;
     toast.textContent = msg;
+    toast.classList.remove('is-visible');
     try {
       if (toast.matches(':popover-open')) toast.hidePopover();
       toast.showPopover();
@@ -11602,10 +11778,15 @@ if (typeof module !== 'undefined' && module.exports) {
     }
     toast.style.left = Math.round(left) + 'px';
     toast.style.top = Math.round(top) + 'px';
+    requestAnimationFrame(() => toast.classList.add('is-visible'));
+    clearTimeout(toast._fadeTimer);
     clearTimeout(toast._timer);
+    toast._fadeTimer = setTimeout(() => {
+      toast.classList.remove('is-visible');
+    }, 1600);
     toast._timer = setTimeout(() => {
       try { toast.hidePopover(); } catch { toast.hidden = true; }
-    }, 2200);
+    }, 1820);
   }
 
   async function copyText(text, okMsg, anchorEl) {
@@ -11625,8 +11806,41 @@ if (typeof module !== 'undefined' && module.exports) {
       inp.focus();
       inp.select();
     }
-    showToast(okMsg || t('copiedUrl'), anchorEl);
+    showToast(t('copyFallbackShown') || okMsg || t('copiedUrl'), anchorEl);
     return false;
+  }
+
+  function getCleanShareUrl() {
+    if (window.location.origin && /^https?:\/\//.test(window.location.origin)) {
+      return window.location.origin + window.location.pathname;
+    }
+    return CFG.publicUrl;
+  }
+
+  async function shareCurrentApp(anchorEl) {
+    const shareUrl = getCleanShareUrl();
+    const shareData = {
+      title: t('appTitle'),
+      text: t('shareAppText'),
+      url: shareUrl
+    };
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    await copyText(shareUrl, t('copiedUrl'), anchorEl);
+  }
+
+  function showErrorEscape() {
+    const bar = $('errorEscapeBar');
+    if (!bar) return;
+    const textEl = $('errorEscapeText');
+    if (textEl) textEl.textContent = t('errGuardMsg');
+    bar.hidden = false;
   }
 
   // Subtle Web Audio wood/tile click sound (never silent keep-alive)
@@ -11946,9 +12160,9 @@ if (typeof module !== 'undefined' && module.exports) {
       );
       g.appendChild(glyph);
 
-      // Stack count badge (e.g. ×2)
+      // Stack count badge (e.g. ×2) — WCAG AA contrast (#fff on #8f6106 = 5.41:1)
       if (h > 1) {
-        g.appendChild(svgEl('circle', { cx: 14, cy: -13, r: 8.5, fill: '#d49b2a', stroke: '#fff', 'stroke-width': '1.2' }));
+        g.appendChild(svgEl('circle', { cx: 14, cy: -13, r: 8.5, fill: '#8f6106', stroke: '#fff', 'stroke-width': '1.2' }));
         const txt = svgEl('text', {
           x: 14, y: -9.5, 'text-anchor': 'middle', 'font-size': '10', 'font-weight': '700', fill: '#fff'
         });
@@ -12140,9 +12354,11 @@ if (typeof module !== 'undefined' && module.exports) {
     const metaEl = $('statusMeta');
     const resumeBtn = $('resumeAiBtn');
     const backStudyBtn = $('backToStudyBtn');
+    const gameOverShareBtn = $('gameOverShareBtn');
 
     resumeBtn.hidden = !(mode === 'solo' && !state.outcome && state.turn !== humanSide && !aiThinking);
     backStudyBtn.hidden = !returnToStudy;
+    if (gameOverShareBtn) gameOverShareBtn.hidden = !(mode !== 'setup' && Boolean(state.outcome));
 
     if (mode === 'setup') {
       statusEl.textContent = t('modeSetup') + ' · ' + (st.turn === 'w' ? t('whiteFirst') : t('blackFirst'));
@@ -12785,6 +13001,7 @@ if (typeof module !== 'undefined' && module.exports) {
     if (mode === 'online' || mode === 'spectate' || mode === 'study' || mode === 'setup') return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        schemaVersion: SCHEMA_VERSION,
         lang,
         level,
         humanSide,
@@ -12804,29 +13021,37 @@ if (typeof module !== 'undefined' && module.exports) {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return false;
       const d = JSON.parse(raw);
-      if (d.level >= 1 && d.level <= 6) level = d.level;
+      if (!d || typeof d !== 'object' || (d.schemaVersion !== undefined && d.schemaVersion !== SCHEMA_VERSION)) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch {}
+        return false;
+      }
+      if (Number.isInteger(d.level) && d.level >= 1 && d.level <= 6) level = d.level;
       if (d.humanSide === 'w' || d.humanSide === 'b') humanSide = d.humanSide;
       if (typeof d.soundOn === 'boolean') soundOn = d.soundOn;
-      if (d.evalProfile) evalProfile = d.evalProfile;
+      if (d.evalProfile === 'fast' || d.evalProfile === 'deep' || d.evalProfile === 'ultra') evalProfile = d.evalProfile;
       if (d.mode === 'local' || d.mode === 'solo') mode = d.mode;
-      if (d.basePos) {
+      if (typeof d.basePos === 'string') {
         const st = E.HiveState.fromPositionCode(d.basePos);
         if (st) {
           baseState = st;
           rules = { ...st.rules };
           moveHistory = [];
           const tmp = baseState.clone();
-          for (const u of (d.uhpMoves || [])) {
+          const savedMoves = Array.isArray(d.uhpMoves) ? d.uhpMoves : [];
+          for (const u of savedMoves) {
+            if (typeof u !== 'string') break;
             const mv = tmp.parseMoveUHP(u);
             if (!mv) break;
             tmp.makeMove(mv, true);
             moveHistory.push({ move: mv, uhp: u });
           }
-          rebuildStateAt(typeof d.viewPly === 'number' ? d.viewPly : moveHistory.length);
+          rebuildStateAt(typeof d.viewPly === 'number' && Number.isFinite(d.viewPly) ? d.viewPly : moveHistory.length);
           return true;
         }
       }
-    } catch {}
+    } catch {
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+    }
     return false;
   }
 
@@ -12873,6 +13098,20 @@ if (typeof module !== 'undefined' && module.exports) {
       el.innerHTML = t(el.dataset.html);
     }
 
+    const qsb = $('quickShareBtn');
+    if (qsb) { qsb.setAttribute('aria-label', t('quickShare')); qsb.title = t('quickShare'); }
+    const helpBtn = $('help');
+    if (helpBtn) { helpBtn.setAttribute('aria-label', t('help')); helpBtn.title = t('help') + ' (?)'; }
+    const centerBtn = $('centerViewBtn');
+    if (centerBtn) centerBtn.title = t('centerView');
+    const cfc = $('copyFallbackClose');
+    if (cfc) cfc.setAttribute('aria-label', t('close'));
+    const eec = $('errorEscapeCloseBtn');
+    if (eec) eec.setAttribute('aria-label', t('close'));
+    for (const btn of document.querySelectorAll('dialog .icon-close')) {
+      btn.setAttribute('aria-label', t('close'));
+    }
+
     // Populate level selector
     const lvSel = $('levelSelect');
     lvSel.textContent = '';
@@ -12890,7 +13129,8 @@ if (typeof module !== 'undefined' && module.exports) {
   function initLanguageMenu() {
     const sel = $('language');
     const qsLang = new URLSearchParams(window.location.search).get('lang');
-    const savedPref = localStorage.getItem('taione_hive_lang') || 'auto';
+    let savedPref = 'auto';
+    try { savedPref = localStorage.getItem(LANG_KEY) || 'auto'; } catch {}
     const resolved = qsLang && messages[qsLang]
       ? qsLang
       : (savedPref !== 'auto' && messages[savedPref]
@@ -12911,7 +13151,7 @@ if (typeof module !== 'undefined' && module.exports) {
     sel.value = qsLang ? resolved : savedPref;
     sel.addEventListener('change', () => {
       const val = sel.value;
-      try { localStorage.setItem('taione_hive_lang', val); } catch {}
+      try { localStorage.setItem(LANG_KEY, val); } catch {}
       const next = val === 'auto' ? detectLanguage(navigator.languages || [navigator.language], 'en') : val;
       applyLanguage(next);
       autoOpt.textContent = t('auto');
@@ -12978,8 +13218,54 @@ if (typeof module !== 'undefined' && module.exports) {
     });
 
     $('quickShareBtn').addEventListener('click', () => {
-      $('exportRoomBox').hidden = !(mode === 'online' || mode === 'spectate');
-      $('notationDialog').showModal();
+      shareCurrentApp($('quickShareBtn'));
+    });
+
+    const gameOverShareBtn = $('gameOverShareBtn');
+    if (gameOverShareBtn) {
+      gameOverShareBtn.addEventListener('click', () => shareCurrentApp(gameOverShareBtn));
+    }
+
+    // Unified keyboard shortcuts: '?' opens Help, 'Esc' clears fallback/selection
+    document.addEventListener('keydown', e => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || Boolean(e.target && e.target.isContentEditable);
+      const anyDialogOpen = Boolean(document.querySelector('dialog[open]'));
+      if (e.key === '?' && !typing && !anyDialogOpen) {
+        const hd = $('helpDialog');
+        if (hd) {
+          e.preventDefault();
+          hd.showModal();
+        }
+      } else if (e.key === 'Escape' && !anyDialogOpen) {
+        const cfr = $('copyFallbackRow');
+        if (cfr && !cfr.hidden) {
+          cfr.hidden = true;
+          return;
+        }
+        if (selectedHandId !== -1 || selectedBoardCell !== -1 || setupSelectedId !== -1) {
+          selectedHandId = -1;
+          selectedBoardCell = -1;
+          setupSelectedId = -1;
+          renderAll();
+        }
+      }
+    });
+
+    // Global error escape hatch controls
+    const reloadBtn = $('errorEscapeReloadBtn');
+    if (reloadBtn) reloadBtn.addEventListener('click', () => { window.history.go(0); });
+    const resetBtn = $('errorEscapeResetBtn');
+    if (resetBtn) resetBtn.addEventListener('click', () => {
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      try { localStorage.removeItem(LANG_KEY); } catch {}
+      window.history.go(0);
+    });
+    const errCloseBtn = $('errorEscapeCloseBtn');
+    if (errCloseBtn) errCloseBtn.addEventListener('click', () => {
+      const bar = $('errorEscapeBar');
+      if (bar) bar.hidden = true;
     });
 
     // Play action bar
@@ -13333,6 +13619,18 @@ if (typeof module !== 'undefined' && module.exports) {
     }
     $('pvpDialog').showModal();
   }
+
+  // Global error escape hatch (non-intrusive unless an uncaught runtime error occurs)
+  window.addEventListener('error', () => {
+    showErrorEscape();
+  });
+  window.addEventListener('unhandledrejection', event => {
+    if (event && event.reason && event.reason.name === 'AbortError') return;
+    showErrorEscape();
+  });
+
+  // Guard installed-app auto-reload while a game is in progress
+  window.hiveCanApplyUpdate = () => moveHistory.length === 0 || Boolean(state.outcome);
 
   // Boot
   window.addEventListener('DOMContentLoaded', () => {

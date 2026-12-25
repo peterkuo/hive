@@ -89,3 +89,23 @@ test('no duplicate DOM IDs and valid directory names', () => {
   }
   validateDirectoryNames(JSON.parse(read('tools/directory-names.json')), 'hive');
 });
+
+test('R2 baseline: OG meta, CSS tokens, reduced motion, escape hatch, and app ID hygiene', () => {
+  const page = read('index.html');
+  const css = read('style.css');
+  const app = read('app.js');
+  assert.match(page, /<meta property="og:type" content="website">/);
+  assert.match(page, /<meta property="og:title" content="[^"]+">/);
+  assert.match(page, /<meta property="og:description" content="[^"]+">/);
+  assert.match(page, /id="errorEscapeBar"/);
+  assert.match(page, /id="gameOverShareBtn"/);
+  for (const tok of ['--bg:', '--surface:', '--ink:', '--accent:', '--line:', '--radius:', '--tap-min:']) {
+    assert.ok(css.includes(tok), 'Missing CSS token ' + tok);
+  }
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(app, /SCHEMA_VERSION/);
+  assert.match(app, /unhandledrejection/);
+  assert.match(app, /navigator\.share/);
+  assert.doesNotMatch(read('versions.js'), /xiangqi/i);
+  assert.doesNotMatch(read('site.js'), /\/xiangqi\//i);
+});

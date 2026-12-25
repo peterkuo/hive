@@ -360,7 +360,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "White only",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "Play Hive — an offline hexagonal strategy game with 6-level AI.",
+    "errGuardMsg": "Something unexpected happened. You can reload or reset saved settings.",
+    "errGuardReload": "Reload",
+    "errGuardReset": "Reset settings"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -721,7 +725,11 @@ const messages = {
     "studyCatPlm": "PLM 擴充",
     "studyCatEndgame": "殘局定型",
     "pvpAssistWhite": "僅白方",
-    "pvpStartCode": "貼上盤面碼殘局"
+    "pvpStartCode": "貼上盤面碼殘局",
+    "shareAppText": "來下昆蟲棋（Hive）— 離線六角策略棋，含 6 段 AI 與 PLM 擴充。",
+    "errGuardMsg": "發生未預期錯誤，您可以重新載入或重設已儲存設定。",
+    "errGuardReload": "重新載入",
+    "errGuardReset": "重設設定"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1082,7 +1090,11 @@ const messages = {
     "studyCatPlm": "PLM 扩展",
     "studyCatEndgame": "残局定型",
     "pvpAssistWhite": "仅白方",
-    "pvpStartCode": "粘贴盘面码残局"
+    "pvpStartCode": "粘贴盘面码残局",
+    "shareAppText": "来下昆虫棋（Hive）— 离线六角策略棋，含 6 段 AI 与 PLM 扩展。",
+    "errGuardMsg": "发生未预期错误，您可以重新加载或重设已保存设置。",
+    "errGuardReload": "重新加载",
+    "errGuardReset": "重设设置"
   },
   "ja": {
     "name": "日本語",
@@ -1153,7 +1165,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "リンクをコピーしました。",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -1340,7 +1352,7 @@ const messages = {
     "newGameShort": "新規対局",
     "modesMenu": "モード",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "共有",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -1443,7 +1455,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "白のみ",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "ハイヴ（Hive）— 6段階AI搭載のオフライン六角形ボードゲーム。",
+    "errGuardMsg": "予期しないエラーが発生しました。再読み込みまたは設定のリセットができます。",
+    "errGuardReload": "再読み込み",
+    "errGuardReset": "設定をリセット"
   },
   "ko": {
     "name": "한국어",
@@ -1514,7 +1530,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "링크가 복사되었습니다.",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -1701,7 +1717,7 @@ const messages = {
     "newGameShort": "새 게임",
     "modesMenu": "모드",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "공유",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -1804,7 +1820,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "백만",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "하이브(Hive) — 6단계 AI를 갖춘 오프라인 육각 전략 게임.",
+    "errGuardMsg": "예기치 않은 오류가 발생했습니다. 새로고침하거나 저장된 설정을 초기화할 수 있습니다.",
+    "errGuardReload": "새로고침",
+    "errGuardReset": "설정 초기화"
   },
   "es": {
     "name": "Español",
@@ -1875,7 +1895,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "Enlace copiado.",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -2062,7 +2082,7 @@ const messages = {
     "newGameShort": "Nueva",
     "modesMenu": "Modos",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "Compartir",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -2165,7 +2185,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "Solo blancas",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "Juega a Hive — juego de estrategia hexagonal sin conexión con IA de 6 niveles.",
+    "errGuardMsg": "Ocurrió un error inesperado. Puedes recargar o restablecer los ajustes guardados.",
+    "errGuardReload": "Recargar",
+    "errGuardReset": "Restablecer ajustes"
   },
   "pt": {
     "name": "Português",
@@ -2236,7 +2260,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "Link copiado.",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -2423,7 +2447,7 @@ const messages = {
     "newGameShort": "Novo jogo",
     "modesMenu": "Modos",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "Compartilhar",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -2526,7 +2550,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "Só brancas",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "Jogue Hive — jogo de estratégia hexagonal offline com IA de 6 níveis.",
+    "errGuardMsg": "Ocorreu um erro inesperado. Você pode recarregar ou redefinir as configurações salvas.",
+    "errGuardReload": "Recarregar",
+    "errGuardReset": "Redefinir"
   },
   "fr": {
     "name": "Français",
@@ -2597,7 +2625,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "Lien copié.",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -2784,7 +2812,7 @@ const messages = {
     "newGameShort": "Nouveau",
     "modesMenu": "Modes",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "Partager",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -2887,7 +2915,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "Blancs seuls",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "Jouez à Hive — jeu de stratégie hexagonal hors ligne avec IA à 6 niveaux.",
+    "errGuardMsg": "Une erreur inattendue s’est produite. Rechargez ou réinitialisez les réglages.",
+    "errGuardReload": "Recharger",
+    "errGuardReset": "Réinitialiser"
   },
   "de": {
     "name": "Deutsch",
@@ -2958,7 +2990,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "Link kopiert.",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -3145,7 +3177,7 @@ const messages = {
     "newGameShort": "Neu",
     "modesMenu": "Modi",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "Teilen",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -3248,7 +3280,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "Nur Weiß",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "Hive spielen — ein Offline-Hexagon-Strategiespiel mit 6-stufiger KI.",
+    "errGuardMsg": "Ein unerwarteter Fehler ist aufgetreten. Seite neu laden oder Einstellungen zurücksetzen.",
+    "errGuardReload": "Neu laden",
+    "errGuardReset": "Zurücksetzen"
   },
   "it": {
     "name": "Italiano",
@@ -3319,7 +3355,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "Link copiato.",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -3506,7 +3542,7 @@ const messages = {
     "newGameShort": "Nuova",
     "modesMenu": "Modi",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "Condividi",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -3609,7 +3645,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "Solo bianco",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "Gioca a Hive — gioco di strategia esagonale offline con IA a 6 livelli.",
+    "errGuardMsg": "Si è verificato un errore imprevisto. Ricarica o ripristina le impostazioni salvate.",
+    "errGuardReload": "Ricarica",
+    "errGuardReset": "Ripristina"
   },
   "ru": {
     "name": "Русский",
@@ -3680,7 +3720,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "Ссылка скопирована.",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -3867,7 +3907,7 @@ const messages = {
     "newGameShort": "Новая",
     "modesMenu": "Режимы",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "Поделиться",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -3970,7 +4010,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "Только белые",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "Сыграйте в Hive — офлайн-стратегию на гексах с ИИ 6 уровней.",
+    "errGuardMsg": "Произошла непредвиденная ошибка. Можно перезагрузить страницу или сбросить настройки.",
+    "errGuardReload": "Перезагрузить",
+    "errGuardReset": "Сбросить"
   },
   "tr": {
     "name": "Türkçe",
@@ -4041,7 +4085,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "Bağlantı kopyalandı.",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -4228,7 +4272,7 @@ const messages = {
     "newGameShort": "Yeni oyun",
     "modesMenu": "Modlar",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "Paylaş",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -4331,7 +4375,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "Sadece Beyaz",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "Hive oyna — 6 seviyeli yapay zekâlı çevrimdışı altıgen strateji oyunu.",
+    "errGuardMsg": "Beklenmeyen bir hata oluştu. Yenileyebilir veya kayıtlı ayarları sıfırlayabilirsiniz.",
+    "errGuardReload": "Yenile",
+    "errGuardReset": "Ayarları sıfırla"
   },
   "ar": {
     "name": "العربية",
@@ -4402,7 +4450,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "تم نسخ الرابط.",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -4589,7 +4637,7 @@ const messages = {
     "newGameShort": "لعبة جديدة",
     "modesMenu": "الأوضاع",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "مشاركة",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -4692,7 +4740,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "الأبيض فقط",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "العب Hive — لعبة استراتيجية سداسية دون إنترنت مع ذكاء اصطناعي من 6 مستويات.",
+    "errGuardMsg": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة ضبط الإعدادات المحفوظة.",
+    "errGuardReload": "إعادة التحميل",
+    "errGuardReset": "إعادة الضبط"
   },
   "hi": {
     "name": "हिन्दी",
@@ -4763,7 +4815,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "लिंक कॉपी हो गया।",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -4950,7 +5002,7 @@ const messages = {
     "newGameShort": "नया खेल",
     "modesMenu": "मोड",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "शेयर करें",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -5053,7 +5105,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "केवल सफ़ेद",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "Hive खेलें — 6-स्तरीय AI वाला ऑफ़लाइन षट्कोणीय रणनीति खेल।",
+    "errGuardMsg": "कुछ अप्रत्याशित त्रुटि हुई। आप पुनः लोड कर सकते हैं या सहेजी गई सेटिंग रीसेट कर सकते हैं।",
+    "errGuardReload": "पुनः लोड करें",
+    "errGuardReset": "सेटिंग रीसेट करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -5124,7 +5180,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "লিঙ্ক কপি হয়েছে।",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -5311,7 +5367,7 @@ const messages = {
     "newGameShort": "নতুন খেলা",
     "modesMenu": "মোড",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "শেয়ার করুন",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -5414,7 +5470,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "শুধু সাদা",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "Hive খেলুন — ৬-স্তরের AI সহ অফলাইন ষড়ভুজ কৌশলগত খেলা।",
+    "errGuardMsg": "অপ্রত্যাশিত ত্রুটি হয়েছে। পুনরায় লোড করুন বা সংরক্ষিত সেটিংস রিসেট করুন।",
+    "errGuardReload": "পুনরায় লোড",
+    "errGuardReset": "সেটিংস রিসেট"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -5485,7 +5545,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "Tautan disalin.",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -5672,7 +5732,7 @@ const messages = {
     "newGameShort": "Baru",
     "modesMenu": "Mode",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "Bagikan",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -5775,7 +5835,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "Putih saja",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "Main Hive — gim strategi heksagonal luring dengan AI 6 level.",
+    "errGuardMsg": "Terjadi kesalahan tak terduga. Muat ulang atau atur ulang setelan tersimpan.",
+    "errGuardReload": "Muat ulang",
+    "errGuardReset": "Atur ulang"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -5846,7 +5910,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "Đã sao chép liên kết.",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -6033,7 +6097,7 @@ const messages = {
     "newGameShort": "Ván mới",
     "modesMenu": "Chế độ",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "Chia sẻ",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -6136,7 +6200,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "Chỉ Trắng",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "Chơi Hive — cờ chiến thuật lục giác ngoại tuyến với AI 6 cấp độ.",
+    "errGuardMsg": "Đã xảy ra lỗi không mong muốn. Bạn có thể tải lại hoặc đặt lại cài đặt đã lưu.",
+    "errGuardReload": "Tải lại",
+    "errGuardReset": "Đặt lại"
   },
   "th": {
     "name": "ไทย",
@@ -6207,7 +6275,7 @@ const messages = {
     "downloadedPgn": "PGN file downloaded.",
     "copiedPgn": "PGN copied.",
     "copiedFen": "FEN copied.",
-    "copiedUrl": "Link copied.",
+    "copiedUrl": "คัดลอกลิงก์แล้ว",
     "copyFallback": "Clipboard unavailable. The text has been placed in the box below.",
     "urlConfirmTitle": "Open shared position?",
     "urlKeepCurrent": "Keep current game",
@@ -6394,7 +6462,7 @@ const messages = {
     "newGameShort": "เกมใหม่",
     "modesMenu": "โหมด",
     "holdNewGame": "Hold to start new game",
-    "quickShare": "Share",
+    "quickShare": "แชร์",
     "modeBadgeStudy": "Study mode",
     "modeBadgeSetup": "Endgame setup",
     "moveLogEmpty": "No moves yet",
@@ -6497,7 +6565,11 @@ const messages = {
     "studyCatPlm": "PLM",
     "studyCatEndgame": "Endgames",
     "pvpAssistWhite": "เฉพาะขาว",
-    "pvpStartCode": "Paste position code"
+    "pvpStartCode": "Paste position code",
+    "shareAppText": "เล่น Hive — เกมกลยุทธ์หกเหลี่ยมออฟไลน์พร้อม AI 6 ระดับ",
+    "errGuardMsg": "เกิดข้อผิดพลาดที่ไม่คาดคิด คุณสามารถโหลดใหม่หรือรีเซ็ตการตั้งค่าที่บันทึกไว้ได้",
+    "errGuardReload": "โหลดใหม่",
+    "errGuardReset": "รีเซ็ตการตั้งค่า"
   }
 };
 

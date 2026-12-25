@@ -88,7 +88,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 
 (() => {
   if (typeof window === 'undefined' || location.origin !== 'https://peterkuo.github.io' ||
-      !['/xiangqi/', '/xiangqi/index.html'].includes(location.pathname)) return;
+      !['/hive/', '/hive/index.html'].includes(location.pathname)) return;
   const labels = {
     en: 'Online page views only', 'zh-TW': '只統計線上頁面瀏覽', 'zh-CN': '仅统计在线页面浏览',
     ja: 'オンラインのページ閲覧のみ', ko: '온라인 페이지 조회만 집계',
