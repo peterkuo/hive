@@ -48,3 +48,9 @@
 - `node tools/audit-p2p.mjs`：**100% PASS**。
 - **真實 Edge Headless CDP E2E**：桌機 `1280×800` 與手機 `390×844` 0 `console.error`/`pageerror`/失敗請求、0px 溢出、全主按鍵 ≥ 44×44px 且手機 `#playBar` 完整位於首屏內（bottom 766/844）、R053 `navigator.share` 與降級複製乾淨網址＋1.8s Toast、`?`/`Esc` 快捷鍵、落子→AI 回應→重整還原、損毀 JSON 與錯誤 `schemaVersion` 自動降級、`file://` 離線單檔 `v002` 與封存 `history/v001.html` 全數 PASS。
 - 實機待測：建立 GitHub Pages 遠端後，於手機／平板驗證 `navigator.share` 原生面板、PWA 加入主畫面更新與跨網 P2P 連線。
+
+## 補推與公開上架紀錄（2026-12-26）
+- **GitHub 儲存庫**：[peterkuo/hive](https://github.com/peterkuo/hive)（public，`main`）
+- **正式網址 / Pages**：[https://peterkuo.github.io/hive/](https://peterkuo.github.io/hive/)（`main` / `/` 已啟用）
+- **交付版本**：`v002`（程式提交 `6254ce877f18461b3fd7dee44ed36169b5838357`，純交接紀錄不升版）
+- **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
