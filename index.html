@@ -150,7 +150,7 @@
               <span class="btn-icon" aria-hidden="true">◎</span>
               <span class="btn-label" data-text="evaluate">Evaluate</span>
             </button>
-            <select id="evalProfileSelect" class="eval-mini-sel" aria-label="Evaluation speed">
+            <select id="evalProfileSelect" class="eval-mini-sel" aria-label="Evaluation speed" hidden>
               <option value="fast" data-text="evalFast">Fast (~0.6s)</option>
               <option value="deep" data-text="evalDeep">Deep (~2.2s)</option>
               <option value="ultra" data-text="evalUltra">Maximum (~6.5s)</option>
@@ -256,7 +256,6 @@
       <div class="btn-row">
         <button id="copySettingsUrlBtn" type="button" class="small-btn" data-text="copySettingsUrl">Copy current settings URL</button>
       </div>
-      <p id="copyUrlStatus" class="inline-status" role="status"></p>
       <p data-html="siriStep1"></p>
       <p data-html="siriStep2"></p>
       <p data-html="siriStep3"></p>
@@ -391,7 +390,6 @@
           <span data-text="codeGroupDesc">Single-line HIVE1 board position code</span>
         </button>
       </div>
-      <p id="exportStatus" class="inline-status" role="status"></p>
     </div>
     <div class="notation-section">
       <div class="import-head">

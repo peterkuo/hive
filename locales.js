@@ -364,7 +364,15 @@ const messages = {
     "shareAppText": "Play Hive — an offline hexagonal strategy game with 6-level AI.",
     "errGuardMsg": "Something unexpected happened. You can reload or reset saved settings.",
     "errGuardReload": "Reload",
-    "errGuardReset": "Reset settings"
+    "errGuardReset": "Reset settings",
+    "blockedNeedQueen": "Place your Queen Bee before moving pieces on the board.",
+    "blockedStunned": "This piece moved last turn and cannot move this turn.",
+    "blockedOneHive": "Pinned by the One Hive rule — moving it would split the hive.",
+    "blockedNoGate": "This piece is surrounded or blocked with no legal move.",
+    "pillbugSelectNeighbor": "Pillbug ability: tap a cyan-outlined neighbor to warp it.",
+    "setupSwitchedBase": "Switched to Base 11 — expansion pieces removed.",
+    "shareResultWin": "I won a game of Hive in {n} moves ({level})!",
+    "shareResultDraw": "Drew a game of Hive in {n} moves!"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -729,7 +737,15 @@ const messages = {
     "shareAppText": "來下昆蟲棋（Hive）— 離線六角策略棋，含 6 段 AI 與 PLM 擴充。",
     "errGuardMsg": "發生未預期錯誤，您可以重新載入或重設已儲存設定。",
     "errGuardReload": "重新載入",
-    "errGuardReset": "重設設定"
+    "errGuardReset": "重設設定",
+    "blockedNeedQueen": "必須先放上蜂后，才能移動場上的棋子。",
+    "blockedStunned": "此子上一回合剛被移動／傳送，本回合無法動作。",
+    "blockedOneHive": "此子為蜂巢橋樑（單一蜂巢規則），移動會斷開蜂巢。",
+    "blockedNoGate": "此子受阻或無合法滑行出口，目前無法移動。",
+    "pillbugSelectNeighbor": "球潮蟲技能：點選青色虛線框的鄰子即可傳送。",
+    "setupSwitchedBase": "已切換為標準 11 子，並移除擴充棋子。",
+    "shareResultWin": "我在昆蟲棋第 {n} 手擊敗 {level}！",
+    "shareResultDraw": "我在昆蟲棋第 {n} 手達成和局！"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1094,7 +1110,15 @@ const messages = {
     "shareAppText": "来下昆虫棋（Hive）— 离线六角策略棋，含 6 段 AI 与 PLM 扩展。",
     "errGuardMsg": "发生未预期错误，您可以重新加载或重设已保存设置。",
     "errGuardReload": "重新加载",
-    "errGuardReset": "重设设置"
+    "errGuardReset": "重设设置",
+    "blockedNeedQueen": "必须先放上蜂后，才能移动场上的棋子。",
+    "blockedStunned": "此子上一回合刚被移动／传送，本回合无法动作。",
+    "blockedOneHive": "此子为蜂巢桥梁（单一蜂巢规则），移动会断开蜂巢。",
+    "blockedNoGate": "此子受阻或无合法滑行出口，目前无法移动。",
+    "pillbugSelectNeighbor": "球潮虫技能：点击青色虚线框的邻子即可传送。",
+    "setupSwitchedBase": "已切换为标准 11 子，并移除扩展棋子。",
+    "shareResultWin": "我在昆虫棋第 {n} 步击败 {level}！",
+    "shareResultDraw": "我在昆虫棋第 {n} 步达成和局！"
   },
   "ja": {
     "name": "日本語",
@@ -1459,7 +1483,15 @@ const messages = {
     "shareAppText": "ハイヴ（Hive）— 6段階AI搭載のオフライン六角形ボードゲーム。",
     "errGuardMsg": "予期しないエラーが発生しました。再読み込みまたは設定のリセットができます。",
     "errGuardReload": "再読み込み",
-    "errGuardReset": "設定をリセット"
+    "errGuardReset": "設定をリセット",
+    "blockedNeedQueen": "盤上の駒を動かす前に女王蜂を配置してください。",
+    "blockedStunned": "この駒は直前のターンに動いたため、このターンは動かせません。",
+    "blockedOneHive": "ワンハイブ規則により固定されています（動かすと群れが分断されます）。",
+    "blockedNoGate": "この駒は囲まれているか出口がなく動かせません。",
+    "pillbugSelectNeighbor": "ダンゴムシの能力：水色枠の隣接駒をタップして移動できます。",
+    "setupSwitchedBase": "標準11駒に切り替え、拡張駒を取り除きました。",
+    "shareResultWin": "Hiveで{n}手目に{level}に勝利しました！",
+    "shareResultDraw": "Hiveで{n}手目に引き分けました！"
   },
   "ko": {
     "name": "한국어",
@@ -1824,7 +1856,15 @@ const messages = {
     "shareAppText": "하이브(Hive) — 6단계 AI를 갖춘 오프라인 육각 전략 게임.",
     "errGuardMsg": "예기치 않은 오류가 발생했습니다. 새로고침하거나 저장된 설정을 초기화할 수 있습니다.",
     "errGuardReload": "새로고침",
-    "errGuardReset": "설정 초기화"
+    "errGuardReset": "설정 초기화",
+    "blockedNeedQueen": "판 위의 말을 움직이려면 먼저 여왕벌을 놓아야 합니다.",
+    "blockedStunned": "이 말은 지난 턴에 이동했으므로 이번 턴에는 움직일 수 없습니다.",
+    "blockedOneHive": "원 하이브 규칙으로 고정되어 있습니다(움직이면 벌집이 분리됩니다).",
+    "blockedNoGate": "이 말은 막혀 있어 합법적인 이동 경로가 없습니다.",
+    "pillbugSelectNeighbor": "공벌레 능력: 청록색 테두리의 인접 말을 눌러 이동시키세요.",
+    "setupSwitchedBase": "기본 11개로 전환하고 확장 말을 제거했습니다.",
+    "shareResultWin": "Hive에서 {n}수 만에 {level}에게 승리했습니다!",
+    "shareResultDraw": "Hive에서 {n}수 만에 무승부를 기록했습니다!"
   },
   "es": {
     "name": "Español",
@@ -2189,7 +2229,15 @@ const messages = {
     "shareAppText": "Juega a Hive — juego de estrategia hexagonal sin conexión con IA de 6 niveles.",
     "errGuardMsg": "Ocurrió un error inesperado. Puedes recargar o restablecer los ajustes guardados.",
     "errGuardReload": "Recargar",
-    "errGuardReset": "Restablecer ajustes"
+    "errGuardReset": "Restablecer ajustes",
+    "blockedNeedQueen": "Coloca tu Abeja Reina antes de mover piezas del tablero.",
+    "blockedStunned": "Esta pieza se movió en el turno anterior y no puede moverse ahora.",
+    "blockedOneHive": "Bloqueada por la regla de Una Colmena: moverla dividiría la colmena.",
+    "blockedNoGate": "Esta pieza está bloqueada y no tiene movimientos legales.",
+    "pillbugSelectNeighbor": "Habilidad de Cochinilla: toca una pieza vecina con borde cian para moverla.",
+    "setupSwitchedBase": "Cambiado a Base 11 — se retiraron las piezas de expansión.",
+    "shareResultWin": "¡Gané una partida de Hive en {n} jugadas ({level})!",
+    "shareResultDraw": "¡Empaté una partida de Hive en {n} jugadas!"
   },
   "pt": {
     "name": "Português",
@@ -2554,7 +2602,15 @@ const messages = {
     "shareAppText": "Jogue Hive — jogo de estratégia hexagonal offline com IA de 6 níveis.",
     "errGuardMsg": "Ocorreu um erro inesperado. Você pode recarregar ou redefinir as configurações salvas.",
     "errGuardReload": "Recarregar",
-    "errGuardReset": "Redefinir"
+    "errGuardReset": "Redefinir",
+    "blockedNeedQueen": "Coloque sua Abelha Rainha antes de mover peças no tabuleiro.",
+    "blockedStunned": "Esta peça se moveu no turno anterior e não pode se mover agora.",
+    "blockedOneHive": "Presa pela regra de Uma Colmeia — movê-la dividiria a colmeia.",
+    "blockedNoGate": "Esta peça está bloqueada e não tem movimentos legais.",
+    "pillbugSelectNeighbor": "Habilidade do Tatuzinho: toque em uma peça vizinha com borda ciano para movê-la.",
+    "setupSwitchedBase": "Alterado para Base 11 — peças de expansão removidas.",
+    "shareResultWin": "Venci uma partida de Hive em {n} lances ({level})!",
+    "shareResultDraw": "Empatei uma partida de Hive em {n} lances!"
   },
   "fr": {
     "name": "Français",
@@ -2919,7 +2975,15 @@ const messages = {
     "shareAppText": "Jouez à Hive — jeu de stratégie hexagonal hors ligne avec IA à 6 niveaux.",
     "errGuardMsg": "Une erreur inattendue s’est produite. Rechargez ou réinitialisez les réglages.",
     "errGuardReload": "Recharger",
-    "errGuardReset": "Réinitialiser"
+    "errGuardReset": "Réinitialiser",
+    "blockedNeedQueen": "Placez votre Reine Abeille avant de déplacer vos pièces.",
+    "blockedStunned": "Cette pièce a bougé au tour précédent et ne peut pas bouger ce tour-ci.",
+    "blockedOneHive": "Clouée par la règle de la Ruche Unique : la déplacer diviserait la ruche.",
+    "blockedNoGate": "Cette pièce est bloquée et n’a aucun coup légal.",
+    "pillbugSelectNeighbor": "Capacité du Cloporte : touchez une pièce voisine encadrée de cyan pour la déplacer.",
+    "setupSwitchedBase": "Passé en Base 11 — pièces d’extension retirées.",
+    "shareResultWin": "J’ai gagné une partie de Hive en {n} coups ({level}) !",
+    "shareResultDraw": "Partie nulle à Hive en {n} coups !"
   },
   "de": {
     "name": "Deutsch",
@@ -3284,7 +3348,15 @@ const messages = {
     "shareAppText": "Hive spielen — ein Offline-Hexagon-Strategiespiel mit 6-stufiger KI.",
     "errGuardMsg": "Ein unerwarteter Fehler ist aufgetreten. Seite neu laden oder Einstellungen zurücksetzen.",
     "errGuardReload": "Neu laden",
-    "errGuardReset": "Zurücksetzen"
+    "errGuardReset": "Zurücksetzen",
+    "blockedNeedQueen": "Setze zuerst deine Bienenkönigin, bevor du Steine bewegst.",
+    "blockedStunned": "Dieser Stein wurde im letzten Zug bewegt und kann jetzt nicht ziehen.",
+    "blockedOneHive": "Durch die Ein-Schwarm-Regel blockiert — ein Zug würde den Schwarm trennen.",
+    "blockedNoGate": "Dieser Stein ist blockiert und hat keinen legalen Zug.",
+    "pillbugSelectNeighbor": "Assel-Fähigkeit: Tippe einen cyan umrandeten Nachbarn an, um ihn zu versetzen.",
+    "setupSwitchedBase": "Auf Basis 11 umgestellt — Erweiterungssteine entfernt.",
+    "shareResultWin": "Ich habe eine Partie Hive in {n} Zügen gewonnen ({level})!",
+    "shareResultDraw": "Unentschieden bei Hive nach {n} Zügen!"
   },
   "it": {
     "name": "Italiano",
@@ -3649,7 +3721,15 @@ const messages = {
     "shareAppText": "Gioca a Hive — gioco di strategia esagonale offline con IA a 6 livelli.",
     "errGuardMsg": "Si è verificato un errore imprevisto. Ricarica o ripristina le impostazioni salvate.",
     "errGuardReload": "Ricarica",
-    "errGuardReset": "Ripristina"
+    "errGuardReset": "Ripristina",
+    "blockedNeedQueen": "Posiziona la tua Ape Regina prima di muovere i pezzi sulla plancia.",
+    "blockedStunned": "Questo pezzo si è mosso nel turno precedente e non può muoversi ora.",
+    "blockedOneHive": "Bloccato dalla regola dell’Alveare Unico: muoverlo dividerebbe l’alveare.",
+    "blockedNoGate": "Questo pezzo è bloccato e non ha mosse legali.",
+    "pillbugSelectNeighbor": "Abilità del Porcellino: tocca un pezzo adiacente col bordo ciano per spostarlo.",
+    "setupSwitchedBase": "Passato a Base 11 — pezzi di espansione rimossi.",
+    "shareResultWin": "Ho vinto una partita a Hive in {n} mosse ({level})!",
+    "shareResultDraw": "Ho pareggiato una partita a Hive in {n} mosse!"
   },
   "ru": {
     "name": "Русский",
@@ -4014,7 +4094,15 @@ const messages = {
     "shareAppText": "Сыграйте в Hive — офлайн-стратегию на гексах с ИИ 6 уровней.",
     "errGuardMsg": "Произошла непредвиденная ошибка. Можно перезагрузить страницу или сбросить настройки.",
     "errGuardReload": "Перезагрузить",
-    "errGuardReset": "Сбросить"
+    "errGuardReset": "Сбросить",
+    "blockedNeedQueen": "Сначала выставьте Пчелу-матку, прежде чем двигать фишки.",
+    "blockedStunned": "Эта фишка ходила в прошлый ход и не может двигаться сейчас.",
+    "blockedOneHive": "Заблокирована правилом Единого Улья — ход разорвёт улей.",
+    "blockedNoGate": "Фишка окружена или заблокирована, допустимых ходов нет.",
+    "pillbugSelectNeighbor": "Способность Мокрицы: нажмите на соседа с бирюзовой рамкой, чтобы перенести его.",
+    "setupSwitchedBase": "Переключено на Базу 11 — фишки дополнения убраны.",
+    "shareResultWin": "Я выиграл партию в Hive за {n} ходов ({level})!",
+    "shareResultDraw": "Ничья в Hive за {n} ходов!"
   },
   "tr": {
     "name": "Türkçe",
@@ -4379,7 +4467,15 @@ const messages = {
     "shareAppText": "Hive oyna — 6 seviyeli yapay zekâlı çevrimdışı altıgen strateji oyunu.",
     "errGuardMsg": "Beklenmeyen bir hata oluştu. Yenileyebilir veya kayıtlı ayarları sıfırlayabilirsiniz.",
     "errGuardReload": "Yenile",
-    "errGuardReset": "Ayarları sıfırla"
+    "errGuardReset": "Ayarları sıfırla",
+    "blockedNeedQueen": "Tahtadaki taşları hareket ettirmeden önce Kraliçe Arıyı yerleştirin.",
+    "blockedStunned": "Bu taş önceki turda hareket etti ve bu turda oynayamaz.",
+    "blockedOneHive": "Tek Kovan kuralıyla sabitlendi — hareket ettirmek kovanı böler.",
+    "blockedNoGate": "Bu taş sıkışmış ve yasal hamlesi yok.",
+    "pillbugSelectNeighbor": "Tespih Böceği yeteneği: taşımak için camgöbeği çerçeveli komşuya dokunun.",
+    "setupSwitchedBase": "Temel 11’e geçildi — genişletme taşları kaldırıldı.",
+    "shareResultWin": "Hive oyununu {n} hamlede kazandım ({level})!",
+    "shareResultDraw": "Hive oyununda {n} hamlede berabere kaldım!"
   },
   "ar": {
     "name": "العربية",
@@ -4744,7 +4840,15 @@ const messages = {
     "shareAppText": "العب Hive — لعبة استراتيجية سداسية دون إنترنت مع ذكاء اصطناعي من 6 مستويات.",
     "errGuardMsg": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة ضبط الإعدادات المحفوظة.",
     "errGuardReload": "إعادة التحميل",
-    "errGuardReset": "إعادة الضبط"
+    "errGuardReset": "إعادة الضبط",
+    "blockedNeedQueen": "ضع ملكة النحل أولاً قبل تحريك القطع على اللوحة.",
+    "blockedStunned": "تحركت هذه القطعة في الدور السابق ولا يمكن تحريكها الآن.",
+    "blockedOneHive": "مثبتة بقاعدة الخلية الواحدة — تحريكها سيفصل الخلية.",
+    "blockedNoGate": "هذه القطعة محاصرة ولا تملك أي حركة قانونية.",
+    "pillbugSelectNeighbor": "قدرة قمل الخشب: المس قطعة مجاورة بإطار سماوي لنقلها.",
+    "setupSwitchedBase": "تم التبديل إلى 11 قطعة أساسية وإزالة قطع التوسعة.",
+    "shareResultWin": "فزت في لعبة Hive خلال {n} نقلة ({level})!",
+    "shareResultDraw": "تعادلت في لعبة Hive خلال {n} نقلة!"
   },
   "hi": {
     "name": "हिन्दी",
@@ -5109,7 +5213,15 @@ const messages = {
     "shareAppText": "Hive खेलें — 6-स्तरीय AI वाला ऑफ़लाइन षट्कोणीय रणनीति खेल।",
     "errGuardMsg": "कुछ अप्रत्याशित त्रुटि हुई। आप पुनः लोड कर सकते हैं या सहेजी गई सेटिंग रीसेट कर सकते हैं।",
     "errGuardReload": "पुनः लोड करें",
-    "errGuardReset": "सेटिंग रीसेट करें"
+    "errGuardReset": "सेटिंग रीसेट करें",
+    "blockedNeedQueen": "बोर्ड पर मोहरे चलाने से पहले अपनी रानी मधुमक्खी रखें।",
+    "blockedStunned": "यह मोहरा पिछले मोड़ पर चला था और इस मोड़ पर नहीं चल सकता।",
+    "blockedOneHive": "वन हाइव नियम से बंधा है — इसे चलाने से छत्ता टूट जाएगा।",
+    "blockedNoGate": "यह मोहरा घिरा हुआ है और कोई वैध चाल नहीं है।",
+    "pillbugSelectNeighbor": "पिलबग क्षमता: स्थानांतरित करने के लिए सियान बॉर्डर वाले पड़ोसी मोहरे पर टैप करें।",
+    "setupSwitchedBase": "बेस 11 पर स्विच किया गया — विस्तार मोहरे हटा दिए गए।",
+    "shareResultWin": "मैंने {n} चालों में Hive जीता ({level})!",
+    "shareResultDraw": "{n} चालों में Hive ड्रॉ रहा!"
   },
   "bn": {
     "name": "বাংলা",
@@ -5474,7 +5586,15 @@ const messages = {
     "shareAppText": "Hive খেলুন — ৬-স্তরের AI সহ অফলাইন ষড়ভুজ কৌশলগত খেলা।",
     "errGuardMsg": "অপ্রত্যাশিত ত্রুটি হয়েছে। পুনরায় লোড করুন বা সংরক্ষিত সেটিংস রিসেট করুন।",
     "errGuardReload": "পুনরায় লোড",
-    "errGuardReset": "সেটিংস রিসেট"
+    "errGuardReset": "সেটিংস রিসেট",
+    "blockedNeedQueen": "বোর্ডের ঘুঁটি সরানোর আগে আপনার রানি মৌমাছি বসান।",
+    "blockedStunned": "এই ঘুঁটিটি আগের চালে সরেছে, তাই এই চালে সরানো যাবে না।",
+    "blockedOneHive": "ওয়ান হাইভ নিয়মে আটকে আছে — সরালে মৌচাক ভেঙে যাবে।",
+    "blockedNoGate": "এই ঘুঁটিটি অবরুদ্ধ, কোনো বৈধ চাল নেই।",
+    "pillbugSelectNeighbor": "পিলবাগ ক্ষমতা: সরাতে সায়ান-সীমারেখাযুক্ত পাশের ঘুঁটিতে ট্যাপ করুন।",
+    "setupSwitchedBase": "বেস ১১-এ পরিবর্তন করা হয়েছে — এক্সপ্যানশন ঘুঁটি সরানো হয়েছে।",
+    "shareResultWin": "আমি {n} চালে Hive জিতেছি ({level})!",
+    "shareResultDraw": "{n} চালে Hive ড্র হয়েছে!"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -5839,7 +5959,15 @@ const messages = {
     "shareAppText": "Main Hive — gim strategi heksagonal luring dengan AI 6 level.",
     "errGuardMsg": "Terjadi kesalahan tak terduga. Muat ulang atau atur ulang setelan tersimpan.",
     "errGuardReload": "Muat ulang",
-    "errGuardReset": "Atur ulang"
+    "errGuardReset": "Atur ulang",
+    "blockedNeedQueen": "Letakkan Ratu Lebah terlebih dahulu sebelum menggerakkan bidak.",
+    "blockedStunned": "Bidak ini bergerak di giliran lalu dan tidak bisa bergerak giliran ini.",
+    "blockedOneHive": "Terkunci aturan Satu Sarang — memindahkannya akan memutus sarang.",
+    "blockedNoGate": "Bidak ini terhalang dan tidak punya langkah sah.",
+    "pillbugSelectNeighbor": "Kemampuan Kutu Kayu: ketuk bidak tetangga bergaris sian untuk memindahkannya.",
+    "setupSwitchedBase": "Beralih ke Standar 11 — bidak ekspansi dihapus.",
+    "shareResultWin": "Saya menang bermain Hive dalam {n} langkah ({level})!",
+    "shareResultDraw": "Seri bermain Hive dalam {n} langkah!"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -6204,7 +6332,15 @@ const messages = {
     "shareAppText": "Chơi Hive — cờ chiến thuật lục giác ngoại tuyến với AI 6 cấp độ.",
     "errGuardMsg": "Đã xảy ra lỗi không mong muốn. Bạn có thể tải lại hoặc đặt lại cài đặt đã lưu.",
     "errGuardReload": "Tải lại",
-    "errGuardReset": "Đặt lại"
+    "errGuardReset": "Đặt lại",
+    "blockedNeedQueen": "Hãy đặt Ong Chúa trước khi di chuyển các quân trên bàn.",
+    "blockedStunned": "Quân này vừa di chuyển ở lượt trước nên không thể đi lượt này.",
+    "blockedOneHive": "Bị khóa bởi luật Một Tổ Ong — di chuyển sẽ làm tách tổ.",
+    "blockedNoGate": "Quân này bị chặn và không có nước đi hợp lệ.",
+    "pillbugSelectNeighbor": "Kỹ năng Cuốn Chiếu: chạm quân lân cận viền xanh ngọc để dịch chuyển.",
+    "setupSwitchedBase": "Đã chuyển sang Chuẩn 11 quân — đã gỡ quân mở rộng.",
+    "shareResultWin": "Tôi đã thắng ván Hive sau {n} nước ({level})!",
+    "shareResultDraw": "Hòa ván Hive sau {n} nước!"
   },
   "th": {
     "name": "ไทย",
@@ -6569,7 +6705,15 @@ const messages = {
     "shareAppText": "เล่น Hive — เกมกลยุทธ์หกเหลี่ยมออฟไลน์พร้อม AI 6 ระดับ",
     "errGuardMsg": "เกิดข้อผิดพลาดที่ไม่คาดคิด คุณสามารถโหลดใหม่หรือรีเซ็ตการตั้งค่าที่บันทึกไว้ได้",
     "errGuardReload": "โหลดใหม่",
-    "errGuardReset": "รีเซ็ตการตั้งค่า"
+    "errGuardReset": "รีเซ็ตการตั้งค่า",
+    "blockedNeedQueen": "วางนางพญาผึ้งก่อนจึงจะเดินหมากบนกระดานได้",
+    "blockedStunned": "หมากนี้เพิ่งถูกย้ายในตาก่อน จึงไม่สามารถขยับได้ในตานี้",
+    "blockedOneHive": "ติดกฎรังเดียว — หากขยับจะทำให้รังขาดออกจากกัน",
+    "blockedNoGate": "หมากนี้ถูกปิดกั้น ไม่มีตาเดินที่ถูกต้อง",
+    "pillbugSelectNeighbor": "ความสามารถตัวกะปิ: แตะหมากข้างเคียงที่มีกรอบสีฟ้าเพื่อย้าย",
+    "setupSwitchedBase": "เปลี่ยนเป็นชุดมาตรฐาน 11 ตัวแล้ว และนำหมากเสริมออก",
+    "shareResultWin": "ฉันชนะเกม Hive ใน {n} ตา ({level})!",
+    "shareResultDraw": "เสมอเกม Hive ใน {n} ตา!"
   }
 };
 
