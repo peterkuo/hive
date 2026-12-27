@@ -14,7 +14,7 @@
 - 核心程式：`engine.js`（規則／Tarjan 關節點／UHP 與 HIVE1 編解碼）、`ai.js`（PVS＋Zobrist TT＋LMR＋opponentLevel 評估）、`classics.js`（名局與詰題）、`app.js`（無邊界 SVG 六角盤／打譜／擺殘局／R053 分享／錯誤逃生／P2P）、`pvp.js`、`qr.js`、`locales.js`（18 語系）。
 - 工具與 CI：`tools/verify.mjs`（8 項靜態規則）、`tools/smoke.mjs`（Playwright 桌機＋手機＋`--url` Pages 檢查）、`tools/offline.mjs`、`tools/history.mjs`、`tools/blocked-versions.json`、`.github/workflows/verify.yml`。
 - 本機保存：`localStorage` 鍵 `taione_hive_v1`（含 `schemaVersion: 1`，損毀 JSON 或不相容版本自動清除降級）、`taione_hive_lang`（皆包 `try/catch`）。
-- 目前版本：**`v003`**（已封存 `v001` 至 `history/v001.html`，來源 commit `20c864e`）。
+- 目前版本：**`v004`**（已封存 `v001` 至 `history/v001.html`，來源 commit `20c864e`）。
 
 ## 單檔離線版產生與驗收、授權和素材來源
 - `node tools/offline.mjs` 已產生 `v002` 單檔 `offline.html`，通過 `tools/verify.mjs`（8/8 PASS）與 `history.mjs` `fixedHTML()` 預檢。
@@ -74,3 +74,9 @@
   - `node tools/audit-p2p.mjs`：**100% PASS**
   - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs hive`：**0 error, 0 warn**
   - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs hive`：**5/5 gates PASS**
+
+## `v004` Wave 2 對齊紀錄（2026-12-27，`TWO-PLAYER-GAME-SPEC.md` v2＋`R163` 護眼配色）
+- **頂列單行與 `R100` 收斂**：將 `<select id="language">` 移入 `#helpDialog` `.prefs-box` 清除 `R100/R127` lint 警告；手機 `≤820px` 隱藏版本號與模式徽章、鎖 `.topbar` 單行 `≤ 52px`（`#playBar button` 高 `44–56px`）。
+- **`R163` 護眼背景與功能區配色**：於「？」偏好設定新增 6 組校準色票與自訂 `<input type="color">`（WCAG 亮度推導 `--surface`/`--btn`/`--line`/`--ink`/`--danger` 及棋盤／徽章／輸入框／浮層膠囊變數），持久化至 `taione_hive_v1`，深色模式同步微降棋盤亮度濾鏡並附 18 語系 `evalBasisNote`。
+- **`v2` 體驗防護（保留 `engine.js`/`ai.js`/`classics.js` 零更動）**：補齊猜招模式防洩題（暫停評估並停用 `#studyEvalBtn`，退出／接手自動恢復）、線上認輸 3 秒二次確認（`R099`）與 18 語系 10 個新鍵值，重建 `offline.html`（`v004`）。
+- **驗收結果**：`node --test tools/verify.mjs` **8/8 PASS**、`stability-lint` **0 error, 0 warn**、`stability-smoke` **8/8 gates PASS**。

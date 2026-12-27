@@ -372,7 +372,17 @@ const messages = {
     "pillbugSelectNeighbor": "Pillbug ability: tap a cyan-outlined neighbor to warp it.",
     "setupSwitchedBase": "Switched to Base 11 — expansion pieces removed.",
     "shareResultWin": "I won a game of Hive in {n} moves ({level})!",
-    "shareResultDraw": "Drew a game of Hive in {n} moves!"
+    "shareResultDraw": "Drew a game of Hive in {n} moves!",
+    "bgThemeLabel": "Page background",
+    "bgWarm": "Warm ivory",
+    "bgParchment": "Parchment",
+    "bgSage": "Sage green",
+    "bgSlate": "Mist blue",
+    "bgWalnut": "Study dark wood",
+    "bgCharcoal": "Midnight charcoal",
+    "bgCustom": "Custom color",
+    "evalBasisNote": "Win% reflects opponent difficulty on Lv.1–5; Lv.6, two-player, and study use objective engine win%.",
+    "pvpResignConfirm": "Tap again to resign"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -745,7 +755,17 @@ const messages = {
     "pillbugSelectNeighbor": "球潮蟲技能：點選青色虛線框的鄰子即可傳送。",
     "setupSwitchedBase": "已切換為標準 11 子，並移除擴充棋子。",
     "shareResultWin": "我在昆蟲棋第 {n} 手擊敗 {level}！",
-    "shareResultDraw": "我在昆蟲棋第 {n} 手達成和局！"
+    "shareResultDraw": "我在昆蟲棋第 {n} 手達成和局！",
+    "bgThemeLabel": "護眼背景配色",
+    "bgWarm": "暖米白",
+    "bgParchment": "護眼羊皮紙",
+    "bgSage": "護眼豆沙綠",
+    "bgSlate": "霧藍冷灰",
+    "bgWalnut": "書房深茶木",
+    "bgCharcoal": "深夜炭墨",
+    "bgCustom": "自訂顏色",
+    "evalBasisNote": "單人 Lv.1–5 評估勝率會依對手難度換算；Lv.6、雙人與打譜顯示客觀引擎勝率。",
+    "pvpResignConfirm": "再按一次確認認輸"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1118,7 +1138,17 @@ const messages = {
     "pillbugSelectNeighbor": "球潮虫技能：点击青色虚线框的邻子即可传送。",
     "setupSwitchedBase": "已切换为标准 11 子，并移除扩展棋子。",
     "shareResultWin": "我在昆虫棋第 {n} 步击败 {level}！",
-    "shareResultDraw": "我在昆虫棋第 {n} 步达成和局！"
+    "shareResultDraw": "我在昆虫棋第 {n} 步达成和局！",
+    "bgThemeLabel": "护眼背景配色",
+    "bgWarm": "暖米白",
+    "bgParchment": "护眼羊皮纸",
+    "bgSage": "护眼豆沙绿",
+    "bgSlate": "雾蓝冷灰",
+    "bgWalnut": "书房深茶木",
+    "bgCharcoal": "深夜炭墨",
+    "bgCustom": "自定义颜色",
+    "evalBasisNote": "单人 Lv.1–5 评估胜率会按对手难度换算；Lv.6、双人与打谱显示客观引擎胜率。",
+    "pvpResignConfirm": "再按一次确认认输"
   },
   "ja": {
     "name": "日本語",
@@ -1491,7 +1521,17 @@ const messages = {
     "pillbugSelectNeighbor": "ダンゴムシの能力：水色枠の隣接駒をタップして移動できます。",
     "setupSwitchedBase": "標準11駒に切り替え、拡張駒を取り除きました。",
     "shareResultWin": "Hiveで{n}手目に{level}に勝利しました！",
-    "shareResultDraw": "Hiveで{n}手目に引き分けました！"
+    "shareResultDraw": "Hiveで{n}手目に引き分けました！",
+    "bgThemeLabel": "背景テーマ",
+    "bgWarm": "ウォームアイボリー",
+    "bgParchment": "パーチメント",
+    "bgSage": "セージグリーン",
+    "bgSlate": "ミストブルー",
+    "bgWalnut": "書斎ダークウッド",
+    "bgCharcoal": "ミッドナイト墨",
+    "bgCustom": "カスタム色",
+    "evalBasisNote": "Lv.1–5の勝率は相手の強さを反映し、Lv.6・対人・棋譜研究は客観評価です。",
+    "pvpResignConfirm": "もう一度押して投了"
   },
   "ko": {
     "name": "한국어",
@@ -1864,7 +1904,17 @@ const messages = {
     "pillbugSelectNeighbor": "공벌레 능력: 청록색 테두리의 인접 말을 눌러 이동시키세요.",
     "setupSwitchedBase": "기본 11개로 전환하고 확장 말을 제거했습니다.",
     "shareResultWin": "Hive에서 {n}수 만에 {level}에게 승리했습니다!",
-    "shareResultDraw": "Hive에서 {n}수 만에 무승부를 기록했습니다!"
+    "shareResultDraw": "Hive에서 {n}수 만에 무승부를 기록했습니다!",
+    "bgThemeLabel": "배경 색상",
+    "bgWarm": "따뜻한 아이보리",
+    "bgParchment": "양피지",
+    "bgSage": "세이지 그린",
+    "bgSlate": "미스트 블루",
+    "bgWalnut": "다크 우드",
+    "bgCharcoal": "미드나잇 차콜",
+    "bgCustom": "사용자 지정 색",
+    "evalBasisNote": "Lv.1–5 승률은 상대 난이도를 반영하며 Lv.6·대인전·복기는 객관적 엔진 승률입니다.",
+    "pvpResignConfirm": "다시 눌러 기권 확인"
   },
   "es": {
     "name": "Español",
@@ -2237,7 +2287,17 @@ const messages = {
     "pillbugSelectNeighbor": "Habilidad de Cochinilla: toca una pieza vecina con borde cian para moverla.",
     "setupSwitchedBase": "Cambiado a Base 11 — se retiraron las piezas de expansión.",
     "shareResultWin": "¡Gané una partida de Hive en {n} jugadas ({level})!",
-    "shareResultDraw": "¡Empaté una partida de Hive en {n} jugadas!"
+    "shareResultDraw": "¡Empaté una partida de Hive en {n} jugadas!",
+    "bgThemeLabel": "Fondo de página",
+    "bgWarm": "Marfil cálido",
+    "bgParchment": "Pergamino",
+    "bgSage": "Verde salvia",
+    "bgSlate": "Azul bruma",
+    "bgWalnut": "Madera oscura",
+    "bgCharcoal": "Carbón nocturno",
+    "bgCustom": "Color personalizado",
+    "evalBasisNote": "En Nv.1–5 el % refleja la fuerza rival; en Nv.6, 2 jugadores y estudio es objetivo.",
+    "pvpResignConfirm": "Pulsa otra vez para rendirte"
   },
   "pt": {
     "name": "Português",
@@ -2610,7 +2670,17 @@ const messages = {
     "pillbugSelectNeighbor": "Habilidade do Tatuzinho: toque em uma peça vizinha com borda ciano para movê-la.",
     "setupSwitchedBase": "Alterado para Base 11 — peças de expansão removidas.",
     "shareResultWin": "Venci uma partida de Hive em {n} lances ({level})!",
-    "shareResultDraw": "Empatei uma partida de Hive em {n} lances!"
+    "shareResultDraw": "Empatei uma partida de Hive em {n} lances!",
+    "bgThemeLabel": "Fundo da página",
+    "bgWarm": "Marfim quente",
+    "bgParchment": "Pergaminho",
+    "bgSage": "Verde sálvia",
+    "bgSlate": "Azul névoa",
+    "bgWalnut": "Madeira escura",
+    "bgCharcoal": "Carvão noturno",
+    "bgCustom": "Cor personalizada",
+    "evalBasisNote": "No Nv.1–5 a taxa reflete o nível rival; no Nv.6, 2 jogadores e estudo é objetiva.",
+    "pvpResignConfirm": "Toque novamente para desistir"
   },
   "fr": {
     "name": "Français",
@@ -2983,7 +3053,17 @@ const messages = {
     "pillbugSelectNeighbor": "Capacité du Cloporte : touchez une pièce voisine encadrée de cyan pour la déplacer.",
     "setupSwitchedBase": "Passé en Base 11 — pièces d’extension retirées.",
     "shareResultWin": "J’ai gagné une partie de Hive en {n} coups ({level}) !",
-    "shareResultDraw": "Partie nulle à Hive en {n} coups !"
+    "shareResultDraw": "Partie nulle à Hive en {n} coups !",
+    "bgThemeLabel": "Fond de page",
+    "bgWarm": "Ivoire chaud",
+    "bgParchment": "Parchemin",
+    "bgSage": "Vert sauge",
+    "bgSlate": "Bleu brume",
+    "bgWalnut": "Bois sombre",
+    "bgCharcoal": "Charbon nocturne",
+    "bgCustom": "Couleur personnalisée",
+    "evalBasisNote": "Niv.1–5 reflète la force adverse ; Niv.6, 2 joueurs et étude sont objectifs.",
+    "pvpResignConfirm": "Appuyez encore pour abandonner"
   },
   "de": {
     "name": "Deutsch",
@@ -3356,7 +3436,17 @@ const messages = {
     "pillbugSelectNeighbor": "Assel-Fähigkeit: Tippe einen cyan umrandeten Nachbarn an, um ihn zu versetzen.",
     "setupSwitchedBase": "Auf Basis 11 umgestellt — Erweiterungssteine entfernt.",
     "shareResultWin": "Ich habe eine Partie Hive in {n} Zügen gewonnen ({level})!",
-    "shareResultDraw": "Unentschieden bei Hive nach {n} Zügen!"
+    "shareResultDraw": "Unentschieden bei Hive nach {n} Zügen!",
+    "bgThemeLabel": "Seitenhintergrund",
+    "bgWarm": "Warmes Elfenbein",
+    "bgParchment": "Pergament",
+    "bgSage": "Salbeigrün",
+    "bgSlate": "Nebelblau",
+    "bgWalnut": "Dunkles Holz",
+    "bgCharcoal": "Mitternachtskohle",
+    "bgCustom": "Eigene Farbe",
+    "evalBasisNote": "Stufe 1–5 berücksichtigt die Gegnerstärke; Stufe 6, 2 Spieler & Studium sind objektiv.",
+    "pvpResignConfirm": "Zum Aufgeben erneut tippen"
   },
   "it": {
     "name": "Italiano",
@@ -3729,7 +3819,17 @@ const messages = {
     "pillbugSelectNeighbor": "Abilità del Porcellino: tocca un pezzo adiacente col bordo ciano per spostarlo.",
     "setupSwitchedBase": "Passato a Base 11 — pezzi di espansione rimossi.",
     "shareResultWin": "Ho vinto una partita a Hive in {n} mosse ({level})!",
-    "shareResultDraw": "Ho pareggiato una partita a Hive in {n} mosse!"
+    "shareResultDraw": "Ho pareggiato una partita a Hive in {n} mosse!",
+    "bgThemeLabel": "Sfondo pagina",
+    "bgWarm": "Avorio caldo",
+    "bgParchment": "Pergamena",
+    "bgSage": "Verde salvia",
+    "bgSlate": "Blu nebbia",
+    "bgWalnut": "Legno scuro",
+    "bgCharcoal": "Carbone notturno",
+    "bgCustom": "Colore personalizzato",
+    "evalBasisNote": "Lv.1–5 riflette la forza avversaria; Lv.6, 2 giocatori e studio sono oggettivi.",
+    "pvpResignConfirm": "Tocca di nuovo per abbandonare"
   },
   "ru": {
     "name": "Русский",
@@ -4102,7 +4202,17 @@ const messages = {
     "pillbugSelectNeighbor": "Способность Мокрицы: нажмите на соседа с бирюзовой рамкой, чтобы перенести его.",
     "setupSwitchedBase": "Переключено на Базу 11 — фишки дополнения убраны.",
     "shareResultWin": "Я выиграл партию в Hive за {n} ходов ({level})!",
-    "shareResultDraw": "Ничья в Hive за {n} ходов!"
+    "shareResultDraw": "Ничья в Hive за {n} ходов!",
+    "bgThemeLabel": "Фон страницы",
+    "bgWarm": "Тёплый кремовый",
+    "bgParchment": "Пергамент",
+    "bgSage": "Шалфейный",
+    "bgSlate": "Дымчато-синий",
+    "bgWalnut": "Тёмное дерево",
+    "bgCharcoal": "Ночной уголь",
+    "bgCustom": "Свой цвет",
+    "evalBasisNote": "На ур. 1–5 учитывается сила соперника; ур. 6, 2 игрока и разбор объективны.",
+    "pvpResignConfirm": "Нажмите ещё раз для сдачи"
   },
   "tr": {
     "name": "Türkçe",
@@ -4475,7 +4585,17 @@ const messages = {
     "pillbugSelectNeighbor": "Tespih Böceği yeteneği: taşımak için camgöbeği çerçeveli komşuya dokunun.",
     "setupSwitchedBase": "Temel 11’e geçildi — genişletme taşları kaldırıldı.",
     "shareResultWin": "Hive oyununu {n} hamlede kazandım ({level})!",
-    "shareResultDraw": "Hive oyununda {n} hamlede berabere kaldım!"
+    "shareResultDraw": "Hive oyununda {n} hamlede berabere kaldım!",
+    "bgThemeLabel": "Sayfa arka planı",
+    "bgWarm": "Sıcak fildişi",
+    "bgParchment": "Parşömen",
+    "bgSage": "Adaçayı yeşili",
+    "bgSlate": "Sis mavisi",
+    "bgWalnut": "Koyu ahşap",
+    "bgCharcoal": "Gece kömürü",
+    "bgCustom": "Özel renk",
+    "evalBasisNote": "Sv.1–5 rakip gücünü yansıtır; Sv.6, 2 oyuncu ve analiz nesnel oran gösterir.",
+    "pvpResignConfirm": "Terk etmek için tekrar dokun"
   },
   "ar": {
     "name": "العربية",
@@ -4848,7 +4968,17 @@ const messages = {
     "pillbugSelectNeighbor": "قدرة قمل الخشب: المس قطعة مجاورة بإطار سماوي لنقلها.",
     "setupSwitchedBase": "تم التبديل إلى 11 قطعة أساسية وإزالة قطع التوسعة.",
     "shareResultWin": "فزت في لعبة Hive خلال {n} نقلة ({level})!",
-    "shareResultDraw": "تعادلت في لعبة Hive خلال {n} نقلة!"
+    "shareResultDraw": "تعادلت في لعبة Hive خلال {n} نقلة!",
+    "bgThemeLabel": "خلفية الصفحة",
+    "bgWarm": "عاجي دافئ",
+    "bgParchment": "رق قديم",
+    "bgSage": "أخضر مريمي",
+    "bgSlate": "أزرق ضبابي",
+    "bgWalnut": "خشب داكن",
+    "bgCharcoal": "فحمي ليلي",
+    "bgCustom": "لون مخصص",
+    "evalBasisNote": "المستويات 1–5 تعكس قوة الخصم؛ المستوى 6 واللعب الثنائي والدراسة تقييم موضوعي.",
+    "pvpResignConfirm": "اضغط مجدداً للاستسلام"
   },
   "hi": {
     "name": "हिन्दी",
@@ -5221,7 +5351,17 @@ const messages = {
     "pillbugSelectNeighbor": "पिलबग क्षमता: स्थानांतरित करने के लिए सियान बॉर्डर वाले पड़ोसी मोहरे पर टैप करें।",
     "setupSwitchedBase": "बेस 11 पर स्विच किया गया — विस्तार मोहरे हटा दिए गए।",
     "shareResultWin": "मैंने {n} चालों में Hive जीता ({level})!",
-    "shareResultDraw": "{n} चालों में Hive ड्रॉ रहा!"
+    "shareResultDraw": "{n} चालों में Hive ड्रॉ रहा!",
+    "bgThemeLabel": "पृष्ठ पृष्ठभूमि",
+    "bgWarm": "हल्का आइवरी",
+    "bgParchment": "पार्चमेंट",
+    "bgSage": "सेज हरा",
+    "bgSlate": "धुंधला नीला",
+    "bgWalnut": "गहरी लकड़ी",
+    "bgCharcoal": "रात्रि चारकोल",
+    "bgCustom": "कस्टम रंग",
+    "evalBasisNote": "स्तर 1–5 प्रतिद्वंद्वी क्षमता दिखाता है; स्तर 6, 2-खिलाड़ी और अध्ययन निष्पक्ष हैं।",
+    "pvpResignConfirm": "हार मानने के लिए फिर दबाएँ"
   },
   "bn": {
     "name": "বাংলা",
@@ -5594,7 +5734,17 @@ const messages = {
     "pillbugSelectNeighbor": "পিলবাগ ক্ষমতা: সরাতে সায়ান-সীমারেখাযুক্ত পাশের ঘুঁটিতে ট্যাপ করুন।",
     "setupSwitchedBase": "বেস ১১-এ পরিবর্তন করা হয়েছে — এক্সপ্যানশন ঘুঁটি সরানো হয়েছে।",
     "shareResultWin": "আমি {n} চালে Hive জিতেছি ({level})!",
-    "shareResultDraw": "{n} চালে Hive ড্র হয়েছে!"
+    "shareResultDraw": "{n} চালে Hive ড্র হয়েছে!",
+    "bgThemeLabel": "পৃষ্ঠার পটভূমি",
+    "bgWarm": "উষ্ণ আইভরি",
+    "bgParchment": "পার্চমেন্ট",
+    "bgSage": "সেজ সবুজ",
+    "bgSlate": "কুয়াশা নীল",
+    "bgWalnut": "গাঢ় কাঠ",
+    "bgCharcoal": "রাতের চারকোল",
+    "bgCustom": "কাস্টম রঙ",
+    "evalBasisNote": "স্তর ১–৫ প্রতিপক্ষের মান দেখায়; স্তর ৬, ২-খেলোয়াড় ও অধ্যয়ন নিরপেক্ষ।",
+    "pvpResignConfirm": "হার মানতে আবার ট্যাপ করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -5967,7 +6117,17 @@ const messages = {
     "pillbugSelectNeighbor": "Kemampuan Kutu Kayu: ketuk bidak tetangga bergaris sian untuk memindahkannya.",
     "setupSwitchedBase": "Beralih ke Standar 11 — bidak ekspansi dihapus.",
     "shareResultWin": "Saya menang bermain Hive dalam {n} langkah ({level})!",
-    "shareResultDraw": "Seri bermain Hive dalam {n} langkah!"
+    "shareResultDraw": "Seri bermain Hive dalam {n} langkah!",
+    "bgThemeLabel": "Latar halaman",
+    "bgWarm": "Gading hangat",
+    "bgParchment": "Perkamen",
+    "bgSage": "Hijau sage",
+    "bgSlate": "Biru kabut",
+    "bgWalnut": "Kayu gelap",
+    "bgCharcoal": "Arang malam",
+    "bgCustom": "Warna kustom",
+    "evalBasisNote": "Lv.1–5 menyesuaikan kekuatan lawan; Lv.6, 2 pemain & studi bersifat objektif.",
+    "pvpResignConfirm": "Ketuk lagi untuk menyerah"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -6340,7 +6500,17 @@ const messages = {
     "pillbugSelectNeighbor": "Kỹ năng Cuốn Chiếu: chạm quân lân cận viền xanh ngọc để dịch chuyển.",
     "setupSwitchedBase": "Đã chuyển sang Chuẩn 11 quân — đã gỡ quân mở rộng.",
     "shareResultWin": "Tôi đã thắng ván Hive sau {n} nước ({level})!",
-    "shareResultDraw": "Hòa ván Hive sau {n} nước!"
+    "shareResultDraw": "Hòa ván Hive sau {n} nước!",
+    "bgThemeLabel": "Nền trang",
+    "bgWarm": "Trắng ngà ấm",
+    "bgParchment": "Giấy da",
+    "bgSage": "Xanh xô thơm",
+    "bgSlate": "Xanh sương",
+    "bgWalnut": "Gỗ tối",
+    "bgCharcoal": "Than đêm",
+    "bgCustom": "Màu tùy chỉnh",
+    "evalBasisNote": "Cấp 1–5 tính theo sức đối thủ; Cấp 6, 2 người và xem ván là đánh giá khách quan.",
+    "pvpResignConfirm": "Nhấn lần nữa để chịu thua"
   },
   "th": {
     "name": "ไทย",
@@ -6713,7 +6883,17 @@ const messages = {
     "pillbugSelectNeighbor": "ความสามารถตัวกะปิ: แตะหมากข้างเคียงที่มีกรอบสีฟ้าเพื่อย้าย",
     "setupSwitchedBase": "เปลี่ยนเป็นชุดมาตรฐาน 11 ตัวแล้ว และนำหมากเสริมออก",
     "shareResultWin": "ฉันชนะเกม Hive ใน {n} ตา ({level})!",
-    "shareResultDraw": "เสมอเกม Hive ใน {n} ตา!"
+    "shareResultDraw": "เสมอเกม Hive ใน {n} ตา!",
+    "bgThemeLabel": "สีพื้นหลังหน้า",
+    "bgWarm": "งาช้างอุ่น",
+    "bgParchment": "กระดาษเก่า",
+    "bgSage": "เขียวเสจ",
+    "bgSlate": "ฟ้าหมอก",
+    "bgWalnut": "ไม้เข้ม",
+    "bgCharcoal": "ถ่านยามค่ำ",
+    "bgCustom": "สีที่กำหนดเอง",
+    "evalBasisNote": "ระดับ 1–5 ปรับตามคู่ต่อสู้ ส่วนระดับ 6 เล่น 2 คน และศึกษาเกมเป็นค่าประเมินกลาง",
+    "pvpResignConfirm": "แตะอีกครั้งเพื่อยอมแพ้"
   }
 };
 
