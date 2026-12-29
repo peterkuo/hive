@@ -80,3 +80,7 @@
 - **`R163` 護眼背景與功能區配色**：於「？」偏好設定新增 6 組校準色票與自訂 `<input type="color">`（WCAG 亮度推導 `--surface`/`--btn`/`--line`/`--ink`/`--danger` 及棋盤／徽章／輸入框／浮層膠囊變數），持久化至 `taione_hive_v1`，深色模式同步微降棋盤亮度濾鏡並附 18 語系 `evalBasisNote`。
 - **`v2` 體驗防護（保留 `engine.js`/`ai.js`/`classics.js` 零更動）**：補齊猜招模式防洩題（暫停評估並停用 `#studyEvalBtn`，退出／接手自動恢復）、線上認輸 3 秒二次確認（`R099`）與 18 語系 10 個新鍵值，重建 `offline.html`（`v004`）。
 - **驗收結果**：`node --test tools/verify.mjs` **8/8 PASS**、`stability-lint` **0 error, 0 warn**、`stability-smoke` **8/8 gates PASS**。
+
+## v005 回歸檢查
+
+切桌時撤銷單人 AI，防止舊局干預新局。R252 檢查局面與控制權，保留正常單人回合。
