@@ -213,11 +213,9 @@
 
   async function copyText(text, okMsg, anchorEl) {
     try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(text);
-        showToast(okMsg || t('copiedUrl'), anchorEl);
-        return true;
-      }
+      await copyWithFallback(text);
+      showToast(okMsg || t('copiedUrl'), anchorEl);
+      return true;
     } catch {}
     const row = $('copyFallbackRow');
     if (row) {
@@ -278,6 +276,11 @@
 
   // Subtle Web Audio wood/tile click sound (never silent keep-alive)
   let audioCtx = null;
+  if (typeof window !== 'undefined') window.addEventListener('pagehide', () => {
+    if (!audioCtx || audioCtx.state === 'closed') return;
+    audioCtx.close().catch(() => {});
+    audioCtx = null;
+  });
   function playClick(high) {
     if (!soundOn || typeof AudioContext === 'undefined') return;
     try {
@@ -1920,7 +1923,7 @@
     });
 
     // Play action bar
-    $('undoBtn').addEventListener('click', () => {
+    function performUndo() {
       if (mode === 'online' && pvpSession) {
         if (pvpRules.undo === 'consent') {
           pvpSession.send({ type: 'undo-request' });
@@ -1936,6 +1939,32 @@
       saveLocalState();
       renderAll();
       if (evalOn) runEval();
+  }
+  $('undoBtn').addEventListener('click', () => {
+    if (mode !== 'local') return performUndo();
+    if ($('localUndo') || $('undoBtn').disabled) return;
+    const dialog = document.createElement('dialog');
+    dialog.id = 'localUndo';
+    const question = document.createElement('p');
+    question.textContent = t('pvpReqUndoIncoming', { n: viewPly - 1 });
+    dialog.setAttribute('aria-label', question.textContent);
+    dialog.append(question);
+    for (const key of ['pvpDecline', 'pvpAccept']) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'small-btn';
+      button.textContent = t(key);
+      button.addEventListener('click', () => {
+        if (!dialog.open) return;
+        dialog.close();
+        dialog.remove();
+        if (key === 'pvpAccept') performUndo();
+      });
+      dialog.append(button);
+    }
+    dialog.addEventListener('close', () => dialog.remove(), { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
     });
 
     $('redoBtn').addEventListener('click', () => {
@@ -2384,3 +2413,26 @@
     maybeTriggerAI();
   });
 })();
+
+async function copyWithFallback(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return;
+  } catch {
+    // Clipboard access can be unavailable even on a secure origin.
+  }
+  const active = document.activeElement;
+  const field = document.createElement('textarea');
+  field.readOnly = true;
+  field.value = text;
+  field.style.cssText = 'position:fixed;inset:0 auto auto 0;opacity:0;font-size:16px';
+  (active?.closest('dialog[open]') || document.querySelector('dialog[open]') || document.body).append(field);
+  try {
+    field.focus({ preventScroll: true });
+    field.select();
+    if (!document.execCommand('copy')) throw new Error('Copy unavailable');
+  } finally {
+    field.remove();
+    active?.focus({ preventScroll: true });
+  }
+}
